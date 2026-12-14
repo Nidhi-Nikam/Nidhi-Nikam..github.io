@@ -2,22 +2,14 @@ const files = {
   'Nidhi.java': { cmd: 'java Nidhi', out: 'Hello, recruiter!', lines: [
     '<b>public class</b> <u>Nidhi</u> {',
     '    String role = <em>"Java Full Stack Developer"</em>;',
-    '    String college = <em>"SIGCE, Computer Engg"</em>;',
-    '    String year = <em>"Third year, Honors in Data Science"</em>;',
+    '    String college = <em>"Smt. Indira Gandhi College of Engineering (SIGCE), Ghansoli, Navi Mumbai"</em>;',
+    '    String degree = <em>"B.E. Computer Engineering, Honours in Data Science"</em>;',
+    '    String year = <em>"Third year, Sem 6"</em>;',
     '    String[] hobbies = {<em>"dance"</em>, <em>"reading"</em>, <em>"photography"</em>};',
     '',
     '    <b>boolean</b> openToInternship() {',
     '        <b>return true</b>;',
     '    }',
-    '}'] },
-  'SkillSwap.java': { cmd: 'mvn spring-boot:run', run: 'shots', lines: [
-    '<s>// Campus skill-exchange platform. Solo project.</s>',
-    '<s>// Students discover each other and swap skills.</s>',
-    '<b>class</b> <u>SkillSwapCampusConnect</u> {',
-    '    auth     = <em>"Spring Security + JWT"</em>;',
-    '    backend  = <em>"Spring Boot, REST APIs, layered"</em>;',
-    '    database = <em>"MySQL, JDBC"</em>;',
-    '    features = [<em>"profiles"</em>, <em>"discovery"</em>, <em>"swap requests"</em>];',
     '}'] },
   'skills.json': { cmd: 'cat skills.json', lines: [
     '{',
@@ -26,6 +18,16 @@ const files = {
     '  <u>"database"</u>: [<em>"MySQL"</em>, <em>"SQL Server"</em>],',
     '  <u>"tools"</u>: [<em>"Git"</em>, <em>"GitHub"</em>, <em>"Maven"</em>, <em>"VS Code"</em>]',
     '}'] },
+  'Projects.java': { cmd: 'mvn spring-boot:run', run: 'shots', lines: [
+    '<s>// Projects</s>',
+    '<s>// Campus skill-exchange platform. Solo project.</s>',
+    '<s>// Students discover each other and swap skills.</s>',
+    '<b>class</b> <u>SkillSwapCampusConnect</u> {',
+    '    auth     = <em>"Spring Security + JWT"</em>;',
+    '    backend  = <em>"Spring Boot, REST APIs, layered"</em>;',
+    '    database = <em>"MySQL, JDBC"</em>;',
+    '    features = [<em>"profiles"</em>, <em>"discovery"</em>, <em>"swap requests"</em>];',
+    '}'] },
   'journey.log': { cmd: 'tail -f journey.log', lines: [
     '<u>[Jan 2026]</u> Coordinator, IGNITE 2K26 cultural fest',
     '<u>[2025-26]</u>  Documentation Team Head, NSS SIGCE',
@@ -33,14 +35,14 @@ const files = {
     '<u>[Aug 2025]</u> 3rd place, Mic &amp; Metaphor elocution',
     '<u>[Jun 2025]</u> Started Full Stack Java training, RKDEMY',
     '<u>[2024]</u>     Started B.E. Computer Engineering'] },
-  'contact.sh': { cmd: './contact.sh', run: 'links', lines: [
-    '<s>#!/bin/bash</s>',
-    '<b>echo</b> <em>"Open to internships. Say hi."</em>',
-    '<s># press Run</s>'] },
   'gallery/': { cmd: 'ls gallery/', gallery: true, lines: [
     '<s>// Photography by Nidhi. Click to enlarge.</s>'] },
   'resume.pdf': { cmd: 'open resume.pdf', resume: true, lines: [
-    '<s>// Resume</s>'] }
+    '<s>// Resume</s>'] },
+  'contact.sh': { cmd: './contact.sh', run: 'links', lines: [
+    '<s>#!/bin/bash</s>',
+    '<b>echo</b> <em>"Open to internships. Say hi."</em>',
+    '<s># press Run</s>'] }
 };
 const EMAIL = 'nidhinikam1904@gmail.com';
 const links = [
@@ -174,7 +176,7 @@ setTheme(theme);
 
 // typeable terminal
 const commands = {
-  about: 'Nidhi.java', projects: 'SkillSwap.java', skills: 'skills.json',
+  about: 'Nidhi.java', projects: 'Projects.java', skills: 'skills.json',
   journey: 'journey.log', contact: 'contact.sh', gallery: 'gallery/', resume: 'resume.pdf'
 };
 $('form').onsubmit = e => {
