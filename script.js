@@ -125,3 +125,17 @@ Object.keys(files).forEach(name => {
   b.onclick = () => open(name);
 });
 open('Nidhi.java');
+
+// zoom only the code: buttons, or Ctrl + scroll over the editor
+let size = 16;
+function zoom(step) {
+  size = Math.min(30, Math.max(12, size + step));
+  $('code').style.setProperty('--zoom', size + 'px');
+}
+$('zin').onclick = () => zoom(2);
+$('zout').onclick = () => zoom(-2);
+document.querySelector('section').addEventListener('wheel', e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  zoom(e.deltaY < 0 ? 1 : -1);
+}, { passive: false });
