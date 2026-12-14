@@ -54,3 +54,26 @@ a{color:#4fc1ff}
  body{font-size:14px}
  .run,.links,.shots{margin-left:0}
 }
+#form{display:flex;gap:8px;color:#6a9955}
+#in{flex:1;background:none;border:0;outline:0;color:inherit;font:inherit;color:#888}
+#in:focus{border-bottom:1px solid #007acc}
+.term{height:170px}
+aside img,.shots img{cursor:zoom-in}
+dialog{margin:auto;border:0;background:none;cursor:zoom-out}
+dialog img{display:block;max-width:90vw;max-height:90vh;border-radius:10px}
+dialog::backdrop{background:#000d}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gallery img{width:100%;height:150px;object-fit:cover}
+/* light theme */
+body.light{background:#fff;color:#222}
+.light header,.light nav,.light .tab{background:#f3f3f3;color:#333}
+.light .tab span{background:#fff}
+.light nav button.on,.light nav button:hover,.light .line:hover{background:#e4e6f1;color:#000}
+.light b{color:#af00db}.light em{color:#a31515}.light u{color:#267f99}.light s{color:#008000}
+/* dracula theme */
+body.dracula{background:#282a36;color:#f8f8f2}
+.dracula header,.dracula nav,.dracula .tab{background:#21222c}
+.dracula .tab span{background:#282a36;border-color:#bd93f9}
+.dracula nav button.on,.dracula nav button:hover,.dracula .line:hover{background:#44475a}
+.dracula footer{background:#bd93f9;color:#21222c}
+.dracula b{color:#ff79c6}.dracula em{color:#f1fa8c}.dracula u{color:#8be9fd}.dracula s,.dracula .cmd{color:#50fa7b}

@@ -37,9 +37,12 @@ const files = {
     '<s>#!/bin/bash</s>',
     '<b>echo</b> <em>"Open to internships. Say hi."</em>',
     '<s># press Run</s>'] },
+  'gallery/': { cmd: 'ls gallery/', gallery: true, lines: [
+    '<s>// Photography by Nidhi. Click to enlarge.</s>'] },
   'resume.pdf': { cmd: 'open resume.pdf', resume: true, lines: [
     '<s>// Resume</s>'] }
 };
+const EMAIL = 'nidhinikam1904@gmail.com';
 const links = [
   ['Email', 'mailto:nidhinikam1904@gmail.com'],
   ['LinkedIn', 'https://www.linkedin.com/in/nidhi-nikam-a57565308/'],
@@ -73,6 +76,11 @@ function run(type) {
   if (type === 'links') {
     const box = add('div', 'links');
     links.forEach(([t, h]) => link(box, t, h));
+    const copy = add('button', 'run', box);
+    copy.textContent = 'Copy email';
+    copy.style.margin = 0;
+    copy.onclick = () => navigator.clipboard.writeText(EMAIL)
+      .then(() => log('Email copied.'), () => log(EMAIL));
     log('Choose a way to reach me.');
   } else {
     const box = add('div', 'links');
@@ -106,6 +114,7 @@ function open(name) {
       b.textContent = '▶ Run';
       b.onclick = () => run(f.run);
     }
+    if (f.gallery) gallery();
     if (f.resume) fetch('resume.pdf', { method: 'HEAD' }).then(r => {
       if (!r.ok) throw 0;
       link(add('div', 'links'), 'Download resume', 'resume.pdf');
@@ -124,6 +133,67 @@ Object.keys(files).forEach(name => {
   b.textContent = name;
   b.onclick = () => open(name);
 });
+// gallery: put gallery1.jpg ... gallery8.jpg next to index.html
+function gallery() {
+  const box = add('div', 'shots gallery');
+  let left = 8;
+  for (let n = 1; n <= 8; n++) {
+    const img = add('img', '', box);
+    img.alt = 'Photo by Nidhi ' + n;
+    img.onerror = () => { img.remove(); if (!--left) log('Photos coming soon.'); };
+    img.src = `gallery${n}.jpg`;
+  }
+}
+
+// click photo or screenshot to enlarge
+document.addEventListener('click', e => {
+  if (e.target.matches('aside img, .shots img')) {
+    $('big').src = e.target.src;
+    $('big').alt = e.target.alt;
+    $('box').showModal();
+  }
+});
+$('box').onclick = () => $('box').close();
+
+// themes
+const themes = ['Dark', 'Light', 'Dracula'];
+let theme = 0;
+try { theme = Number(localStorage.getItem('theme')) || 0; } catch {}
+function setTheme(i) {
+  theme = i % themes.length;
+  document.body.classList.remove('light', 'dracula');
+  document.body.classList.add(themes[theme].toLowerCase());
+  $('theme').textContent = 'Theme: ' + themes[theme];
+  try { localStorage.setItem('theme', theme); } catch {}
+}
+$('theme').onclick = () => setTheme(theme + 1);
+setTheme(theme);
+
+// typeable terminal
+const commands = {
+  about: 'Nidhi.java', projects: 'SkillSwap.java', skills: 'skills.json',
+  journey: 'journey.log', contact: 'contact.sh', gallery: 'gallery/', resume: 'resume.pdf'
+};
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const c = $('in').value.trim().toLowerCase();
+  $('in').value = '';
+  if (!c) return;
+  if (commands[c]) return open(commands[c]);
+  if (c === 'clear') return $('term').replaceChildren();
+  log('$ ' + c, 'cmd');
+  if (c === 'help') log(Object.keys(commands).join(', ') + ', theme, clear, hire');
+  else if (c === 'theme') setTheme(theme + 1);
+  else if (c === 'hire' || c === 'sudo hire nidhi') {
+    log('Great choice. Opening mail...');
+    location.href = 'mailto:' + EMAIL;
+  } else log('command not found: ' + c + ' (try help)');
+};
+
+// greeting by visitor's local time
+const hour = new Date().getHours();
+const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+files['Nidhi.java'].out = hello + ', recruiter! Type help below.';
 open('Nidhi.java');
 
 // zoom only the code: buttons, or Ctrl + scroll over the editor
