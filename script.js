@@ -111,9 +111,38 @@ function monitorHTML() {
     activity.map(([k, v, d], i) => `<div class="mrow m-${categories[i] || 'default'}"><u>${esc(k)}</u><span class="mlead"></span>${d ? '<span class="dot"></span>' : ''}<em>${esc(v)}</em></div>`).join('') +
     '<div class="mfoot">last refreshed <span id="mtime"></span></div></div>';
 }
+function aboutHTML() {
+  const rows = [
+    ['name', 'Nidhi Nikam'],
+    ['education', 'Third-year B.E. Computer Engineering student at Smt. Indira Gandhi College of Engineering, Ghansoli.'],
+    ['interests', 'Database management, SQL, data analytics and business intelligence.'],
+    ['currently_learning', 'MySQL and SQL query practice.'],
+    ['also_exploring', 'Power BI, Tableau and practical data analysis.'],
+    ['background', 'Experience with Java full-stack development and web technologies.'],
+    ['seeking', 'Database and data analytics internship opportunities.']
+  ];
+  return `<div class="md-file"><div class="md-path"># about.md</div><h2>Hi, I’m Nidhi.</h2><p>Computer Engineering student interested in working with data, databases and useful software.</p><h3>Profile</h3><div class="md-code">{<br>${rows.map(([k,v]) => `<span class="md-key">  "${esc(k)}"</span>: <span class="md-value">"${esc(v)}"</span>`).join(',<br>')}<br>}</div><p class="md-note">I enjoy learning by building, experimenting and solving practical problems.</p></div>`;
+}
+const faqItems = [
+  ['What are you studying?', 'I am pursuing B.E. in Computer Engineering at Smt. Indira Gandhi College of Engineering, Ghansoli.'],
+  ['What technologies are you learning now?', 'I am focusing on SQL and MySQL, while exploring data analytics tools such as Power BI and Tableau.'],
+  ['What internship roles interest you?', 'Database, SQL and data analytics internship roles.'],
+  ['What is your technical background?', 'I have worked with Java full-stack technologies and web development, and I am currently strengthening my database and analytics skills.'],
+  ['What are your career interests?', 'I am interested in database systems, data analytics and business intelligence.'],
+  ['How can I contact you?', 'Use contact.sh to find my email, LinkedIn and GitHub links.']
+];
+function faqHTML() {
+  return `<div class="faq-file"><div class="md-path"># FAQ.md</div><h2>Frequently Asked Questions</h2><p class="faq-intro">Quick answers for recruiters and collaborators.</p>${faqItems.map(([q,a],i)=>`<section class="faq-item"><button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-${i}"><span>${esc(q)}</span><span class="faq-chevron">+</span></button><div class="faq-answer" id="faq-${i}" hidden><p>${esc(a)}</p></div></section>`).join('')}</div>`;
+}
+function notFoundHTML(filename='unknown.file') {
+  return `<div class="not-found"><div class="nf-code">404</div><h2>File not found</h2><p><code>${esc(filename)}</code> does not exist in this workspace.</p><p>Perhaps this file hasn’t been created yet. Choose another file from Explorer.</p></div>`;
+}
+
 let booting = false, skipBoot = () => {};
 
 const files = {
+  'about.md': { cmd: 'cat about.md', html: aboutHTML, n: 8 },
+  'FAQ.md': { cmd: 'cat FAQ.md', html: faqHTML, n: faqItems.length },
   'Nidhi.java': { cmd: 'java Nidhi', out: 'Hello, recruiter!', lines: [
     '<b>public class</b> <u>Nidhi</u> {',
     '    String role = <em>"Java Full Stack Developer"</em>;',
@@ -212,6 +241,7 @@ editorScroll.addEventListener('scroll', () => {
 }, { passive: true });
 
 function fileGlyph(name) {
+  if (name.endsWith('.md')) return ['M↓', 'markdown'];
   if (name.endsWith('.java')) return ['J', 'java'];
   if (name.endsWith('.json')) return ['{}', 'json'];
   if (name.endsWith('.log')) return ['≡', 'log'];
@@ -272,6 +302,16 @@ function openFile(name) {
   if (!openTabs.includes(name)) openTabs.push(name);
   renderFile(name);
 }
+$('code').addEventListener('click', e => {
+  const q = e.target.closest('.faq-question');
+  if (!q) return;
+  const answer = document.getElementById(q.getAttribute('aria-controls'));
+  const opening = q.getAttribute('aria-expanded') !== 'true';
+  q.setAttribute('aria-expanded', String(opening));
+  answer.hidden = !opening;
+  q.querySelector('.faq-chevron').textContent = opening ? '−' : '+';
+});
+
 $('tablist').addEventListener('click', e => {
   const close = e.target.closest('[data-close]');
   if (close) {
@@ -338,7 +378,7 @@ setTheme(theme);
 // typeable terminal
 const helpText = () => Object.keys(commands).join(', ') + ', git log, git log --oneline, cat skills.json, theme, clear, hire (Ctrl+K: command palette)';
 const commands = {
-  about: 'Nidhi.java', projects: 'Projects.java', skills: 'skills.json',
+  about: 'about.md', faq: 'FAQ.md', projects: 'Projects.java', skills: 'skills.json',
   journey: 'journey.log', activity: 'activity.monitor', contact: 'contact.sh', gallery: 'gallery/', resume: 'resume.pdf'
 };
 $('form').onsubmit = e => {
@@ -366,7 +406,14 @@ $('form').onsubmit = e => {
   }
   if (c === 'clear') return $('term').replaceChildren();
   log('$ ' + c, 'cmd');
-  if (c === 'help') log(helpText());
+  if (/^(open|cat)\s+/.test(c)) {
+    const requested = c.replace(/^(open|cat)\s+/, '').trim();
+    if (files[requested]) return openFile(requested);
+    $('code').innerHTML = notFoundHTML(requested);
+    $('extra').innerHTML = '';
+    log('404: file not found — ' + requested);
+  }
+  else if (c === 'help') log(helpText());
   else if (c === 'theme') setTheme(theme + 1);
   else if (c === 'hire' || c === 'sudo hire nidhi') {
     log('Great choice. Opening mail...');
@@ -479,6 +526,8 @@ function startBoot(done) {
 
 // command palette (Ctrl/Cmd + K)
 const cmds = [
+  ['Open About', () => openFile('about.md')],
+  ['Open FAQ', () => openFile('FAQ.md')],
   ['Open Profile', () => openFile('Nidhi.java')],
   ['Open Journey', () => openFile('journey.log')],
   ['Open Activity Monitor', () => openFile('activity.monitor')],
