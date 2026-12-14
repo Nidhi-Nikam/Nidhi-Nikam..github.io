@@ -87,3 +87,62 @@ body.dracula{background:#282a36;color:#f8f8f2}
 .dracula footer{background:#bd93f9;color:#21222c}
 .dracula .term p,.dracula aside p{color:#a9acc0}
 .dracula b{color:#ff79c6}.dracula em{color:#f1fa8c}.dracula u{color:#8be9fd}.dracula s,.dracula .cmd{color:#50fa7b}
+
+/* ---- v2 features: shared theme vars ---- */
+body{--bgc:#1e1e1e;--ov:#252526;--sel:#04395e;--ac:#4ec9b0;--bd:#454545;--ok:#4ec9b0}
+body.light{--bgc:#fff;--ov:#f3f3f3;--sel:#cfe6ff;--ac:#267f99;--bd:#c8c8c8;--ok:#16825d}
+body.dracula{--bgc:#282a36;--ov:#21222c;--sel:#44475a;--ac:#50fa7b;--bd:#44475a;--ok:#50fa7b}
+/* boot */
+#boot{display:none;position:fixed;inset:0;z-index:100;background:var(--bgc);color:var(--ac);align-items:center;justify-content:center;transition:opacity .35s}
+#boot.on{display:flex}
+#boot.out{opacity:0;pointer-events:none}
+.bootbox{width:min(520px,88vw)}
+#bootlog{min-height:11.5em;white-space:pre-wrap}
+#bootlog div:last-child::after{content:"▋";margin-left:2px;animation:blink 1s steps(1) infinite}
+.bar{height:3px;background:var(--bd);margin:14px 0;border-radius:2px;overflow:hidden}
+#bootbar{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+#bskip{background:none;border:1px solid var(--bd);color:inherit;border-radius:4px;font:inherit;font-size:13px;padding:3px 12px;cursor:pointer}
+#bskip:hover{border-color:var(--ac)}
+/* git journey */
+.git{padding:4px 0 0 4px}
+.commit{position:relative;padding:0 0 12px 30px;animation:fade .4s both}
+.commit::before{content:"";position:absolute;left:9px;top:18px;bottom:-6px;width:2px;background:var(--bd)}
+.commit:last-child::before{display:none}
+.commit::after{content:"";position:absolute;left:3px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bgc);border:3px solid var(--ac)}
+.commit:first-child::after{background:var(--ac)}
+.chead{display:block;width:100%;text-align:left;background:none;border:0;border-radius:4px;color:inherit;font:inherit;padding:2px 8px;cursor:pointer}
+.chead:hover{background:rgba(128,128,128,.15)}
+.chead .ref{color:var(--ok);font-size:.85em}
+.chead span{display:block}.chead .ctitle span{display:inline}
+.cmeta{font-size:.85em;opacity:.8}
+.cdet{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s,visibility .25s}
+.cdet>div{overflow:hidden;min-height:0}
+.commit.open .cdet{grid-template-rows:1fr;visibility:visible}
+.cin{margin:4px 0 0 8px;padding-left:12px;border-left:2px solid var(--bd);font-size:.9em}
+.drow{display:flex;gap:12px}.drow u{flex:0 0 8ch}
+/* activity monitor */
+.mon{max-width:560px;border:1px solid var(--bd);border-radius:6px;overflow:hidden;animation:fade .4s both}
+.monh{background:var(--ov);padding:6px 14px;border-bottom:1px solid var(--bd);font-size:.9em}
+.mrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:2px 14px}
+.mrow:hover{background:rgba(128,128,128,.12)}
+.mlead{flex:1;min-width:12px;border-bottom:1px dotted var(--bd)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:8px;animation:pulse 1.6s ease-in-out infinite}
+.mrow .dot{margin-right:0}
+.mfoot{padding:4px 14px;border-top:1px solid var(--bd);font-size:.85em;opacity:.75}
+@keyframes pulse{50%{opacity:.2}}
+/* command palette */
+.pal{position:fixed;inset:0;z-index:90;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;background:rgba(0,0,0,0);transition:background .18s}
+.pal[hidden]{display:none}
+.pal.open{background:rgba(0,0,0,.45)}
+.palbox{width:min(560px,92vw);background:var(--ov);border:1px solid var(--bd);border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.5);overflow:hidden;opacity:0;transform:translateY(-12px) scale(.98);transition:opacity .18s,transform .18s}
+.pal.open .palbox{opacity:1;transform:none}
+#pin{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--bd);outline:0;color:inherit;font:inherit;padding:10px 14px}
+#pin::placeholder{color:inherit;opacity:.6}
+#plist{list-style:none;max-height:min(50vh,320px);overflow:auto;padding:4px 0}
+#plist li{padding:4px 14px;cursor:pointer}
+#plist li.sel{background:var(--sel)}
+#plist li.none{cursor:default;opacity:.7}
+.palhint{font-size:12px;opacity:.7;padding:4px 14px 6px;border-top:1px solid var(--bd)}
+#kbtn{font-size:12px}
+@media(prefers-reduced-motion:reduce){#boot,.pal,.palbox,.cdet,#bootbar{transition:none}}
+@media(max-width:800px){.tools{flex-wrap:wrap;justify-content:flex-end;padding:4px 0}.tab span{padding:6px 10px}}

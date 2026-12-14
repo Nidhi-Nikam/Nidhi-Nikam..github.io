@@ -1,3 +1,50 @@
+// ---- EASY TO UPDATE DATA ----
+// Journey: newest first. Add a commit by adding one object here.
+const journey = [
+  { date: 'Jan 2026',  tag: 'lead',  title: 'Coordinator, IGNITE 2K26', desc: 'Cultural fest',
+    more: [['role', 'Coordinator'], ['event', 'IGNITE 2K26 cultural fest'], ['when', 'Jan 2026']] },
+  { date: '2025-26',   tag: 'lead',  title: 'Documentation Team Head', desc: 'NSS SIGCE',
+    more: [['role', 'Documentation Team Head'], ['unit', 'NSS SIGCE'], ['when', '2025-26']] },
+  { date: '2025-26',   tag: 'lead',  title: 'Documentation Head', desc: 'Kalasangam Club',
+    more: [['role', 'Documentation Head'], ['club', 'Kalasangam Club'], ['when', '2025-26']] },
+  { date: 'Aug 2025',  tag: 'award', title: '3rd place, elocution', desc: 'Mic & Metaphor elocution',
+    more: [['result', '3rd place'], ['event', 'Mic & Metaphor elocution'], ['when', 'Aug 2025']] },
+  { date: 'Jun 2025',  tag: 'learn', title: 'Started Full Stack Java training', desc: 'RKDEMY',
+    more: [['course', 'Full Stack Java'], ['at', 'RKDEMY'], ['when', 'Jun 2025']] },
+  { date: '2024',      tag: 'init',  title: 'Started B.E. Computer Engineering', desc: 'SIGCE, Navi Mumbai',
+    more: [['degree', 'B.E. Computer Engineering'], ['honours', 'Data Science'], ['college', 'SIGCE, Ghansoli, Navi Mumbai'], ['when', '2024']] }
+];
+// Activity monitor: [label, value, show blinking dot?]
+const activity = [
+  ['Currently Learning', 'MySQL'],
+  ['Exploring', 'Data Analytics'],
+  ['Practicing', 'SQL'],
+  ['Academic Focus', 'Computer Engineering'],
+  ['Specialization', 'Honours in Data Science'],
+  ['Availability', 'Open to Internships', true]
+];
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// decorative short hash made from the title
+const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, '0').slice(0, 7); };
+function gitHTML() {
+  return '<div class="git">' + journey.map((c, i) => {
+    const id = 'c' + i;
+    return `<div class="commit" style="animation-delay:${i * .25}s">` +
+      `<button class="chead" aria-expanded="false" aria-controls="${id}">` +
+      `<span class="ctitle"><u>${hash(c.date + c.title)}</u>${i ? '' : ' <span class="ref">(HEAD -&gt; main)</span>'} <b>${esc(c.tag)}:</b> ${esc(c.title)}</span>` +
+      `<span class="cmeta">Date: ${esc(c.date)}</span><span class="cmeta">${esc(c.desc)}</span></button>` +
+      `<div class="cdet" id="${id}"><div><div class="cin">` +
+      c.more.map(([k, v]) => `<div class="drow"><u>${esc(k)}</u><span>${esc(v)}</span></div>`).join('') +
+      `</div></div></div></div>`;
+  }).join('') + '</div>';
+}
+function monitorHTML() {
+  return '<div class="mon"><div class="monh"><span class="dot"></span>LIVE &nbsp;nidhi@os:~$ ./activity.monitor</div>' +
+    activity.map(([k, v, d]) => `<div class="mrow"><u>${esc(k)}</u><span class="mlead"></span>${d ? '<span class="dot"></span>' : ''}<em>${esc(v)}</em></div>`).join('') +
+    '<div class="mfoot">refreshed <span id="mtime"></span></div></div>';
+}
+let booting = false, skipBoot = () => {};
+
 const files = {
   'Nidhi.java': { cmd: 'java Nidhi', out: 'Hello, recruiter!', lines: [
     '<b>public class</b> <u>Nidhi</u> {',
@@ -28,13 +75,8 @@ const files = {
     '    database = <em>"MySQL, JDBC"</em>;',
     '    features = [<em>"profiles"</em>, <em>"discovery"</em>, <em>"swap requests"</em>];',
     '}'] },
-  'journey.log': { cmd: 'tail -f journey.log', lines: [
-    '<u>[Jan 2026]</u> Coordinator, IGNITE 2K26 cultural fest',
-    '<u>[2025-26]</u>  Documentation Team Head, NSS SIGCE',
-    '<u>[2025-26]</u>  Documentation Head, Kalasangam Club',
-    '<u>[Aug 2025]</u> 3rd place, Mic &amp; Metaphor elocution',
-    '<u>[Jun 2025]</u> Started Full Stack Java training, RKDEMY',
-    '<u>[2024]</u>     Started B.E. Computer Engineering'] },
+  'journey.log': { cmd: 'git log --graph journey', html: gitHTML, n: journey.length },
+  'activity.monitor': { cmd: './activity.monitor', html: monitorHTML, n: activity.length },
   'gallery/': { cmd: 'ls gallery/', gallery: true, lines: [
     '<s>// Photography by Nidhi. Click to enlarge.</s>'] },
   'resume.pdf': { cmd: 'open resume.pdf', resume: true, lines: [
@@ -105,8 +147,9 @@ function openFile(name) {
   document.body.classList.remove('instant');
   $('tab').textContent = name;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.textContent === name));
-  $('code').innerHTML = f.lines.map((l, i) =>
+  $('code').innerHTML = f.html ? f.html() : f.lines.map((l, i) =>
     `<div class="line" style="animation-delay:${i * .25}s"><i>${i + 1}</i><span>${l || ' '}</span></div>`).join('');
+  tick();
   $('extra').innerHTML = ''; $('term').innerHTML = '';
   const done = () => {
     log('$ ' + f.cmd, 'cmd');
@@ -123,7 +166,7 @@ function openFile(name) {
     }).catch(() => { if ($('tab').textContent === name) log('Resume coming soon.'); });
     timer = null;
   };
-  timer = setTimeout(done, f.lines.length * 250 + 300);
+  timer = setTimeout(done, (f.html ? f.n : f.lines.length) * 250 + 300);
   $('skip').onclick = () => {
     document.body.classList.add('instant');
     if (timer) { clearTimeout(timer); done(); }
@@ -175,9 +218,10 @@ $('theme').onclick = () => setTheme(theme + 1);
 setTheme(theme);
 
 // typeable terminal
+const helpText = () => Object.keys(commands).join(', ') + ', theme, clear, hire (Ctrl+K: command palette)';
 const commands = {
   about: 'Nidhi.java', projects: 'Projects.java', skills: 'skills.json',
-  journey: 'journey.log', contact: 'contact.sh', gallery: 'gallery/', resume: 'resume.pdf'
+  journey: 'journey.log', activity: 'activity.monitor', contact: 'contact.sh', gallery: 'gallery/', resume: 'resume.pdf'
 };
 $('form').onsubmit = e => {
   e.preventDefault();
@@ -187,7 +231,7 @@ $('form').onsubmit = e => {
   if (commands[c]) return openFile(commands[c]);
   if (c === 'clear') return $('term').replaceChildren();
   log('$ ' + c, 'cmd');
-  if (c === 'help') log(Object.keys(commands).join(', ') + ', theme, clear, hire');
+  if (c === 'help') log(helpText());
   else if (c === 'theme') setTheme(theme + 1);
   else if (c === 'hire' || c === 'sudo hire nidhi') {
     log('Great choice. Opening mail...');
@@ -199,7 +243,7 @@ $('form').onsubmit = e => {
 const hour = new Date().getHours();
 const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 files['Nidhi.java'].out = hello + ', recruiter! Type help below.';
-openFile('Nidhi.java');
+startBoot(() => openFile('Nidhi.java'));
 
 // zoom only the code: buttons, or Ctrl + scroll over the editor
 let size = 16;
@@ -214,3 +258,115 @@ document.querySelector('section').addEventListener('wheel', e => {
   e.preventDefault();
   zoom(e.deltaY < 0 ? 1 : -1);
 }, { passive: false });
+
+// git commit click: reveal details
+$('code').addEventListener('click', e => {
+  const b = e.target.closest('.chead');
+  if (!b) return;
+  const c = b.parentElement, open = c.classList.toggle('open');
+  b.setAttribute('aria-expanded', open);
+});
+
+// live clock for activity.monitor
+function tick() { const t = $('mtime'); if (t) t.textContent = new Date().toLocaleTimeString([], { hour12: false }); }
+setInterval(tick, 1000);
+
+// boot animation: once per session
+function startBoot(done) {
+  let seen = false;
+  try { seen = sessionStorage.getItem('booted'); } catch {}
+  if (seen || matchMedia('(prefers-reduced-motion:reduce)').matches) return done();
+  const el = $('boot'), out = $('bootlog'), bar = $('bootbar');
+  const msgs = ['NIDHI OS v1.0', '[ OK ] loading profile', '[ OK ] mounting journey.log',
+    '[ OK ] starting activity.monitor', '[ OK ] connecting terminal', 'Welcome. Starting portfolio...'];
+  let i = 0, ticker, next, over = false;
+  booting = true; el.classList.add('on'); $('bskip').focus();
+  const finish = () => {
+    if (over) return; over = true;
+    clearInterval(ticker); clearTimeout(next);
+    try { sessionStorage.setItem('booted', '1'); } catch {}
+    bar.style.width = '100%';
+    el.classList.add('out'); booting = false;
+    done();
+    setTimeout(() => el.classList.remove('on', 'out'), 400);
+  };
+  skipBoot = finish;
+  $('bskip').onclick = finish;
+  const line = () => {
+    if (i >= msgs.length) { next = setTimeout(finish, 250); return; }
+    const m = msgs[i++], d = document.createElement('div');
+    out.append(d); bar.style.width = Math.round(i / msgs.length * 100) + '%';
+    let c = 0;
+    ticker = setInterval(() => {
+      d.textContent = m.slice(0, ++c);
+      if (c >= m.length) { clearInterval(ticker); next = setTimeout(line, 80); }
+    }, 10);
+  };
+  line();
+}
+
+// command palette (Ctrl/Cmd + K)
+const cmds = [
+  ['Open Profile', () => openFile('Nidhi.java')],
+  ['Open Journey', () => openFile('journey.log')],
+  ['Open Activity Monitor', () => openFile('activity.monitor')],
+  ['Open Gallery', () => openFile('gallery/')],
+  ['Open Contact', () => openFile('contact.sh')],
+  ['Change Theme', () => setTheme(theme + 1)],
+  ['Open Terminal', () => { $('in').focus(); $('in').scrollIntoView({ block: 'nearest' }); }],
+  ['Show Help', () => { log('$ help', 'cmd'); log(helpText()); $('term').scrollIntoView({ block: 'nearest' }); }]
+];
+let shown = [], sel = 0, prev = null;
+const palOpen = () => $('pal').classList.contains('open');
+function palSel(i) {
+  sel = i;
+  [...$('plist').children].forEach((li, k) => { li.classList.toggle('sel', k === i); li.setAttribute('aria-selected', k === i); });
+  const a = shown.length && $('plist').children[i];
+  if (a) { $('pin').setAttribute('aria-activedescendant', a.id); a.scrollIntoView({ block: 'nearest' }); }
+}
+function palRender() {
+  const q = $('pin').value.toLowerCase().split(/\s+/).filter(Boolean);
+  shown = cmds.filter(c => q.every(w => c[0].toLowerCase().includes(w)));
+  $('plist').innerHTML = shown.length
+    ? shown.map((c, i) => `<li id="pc${i}" role="option" data-i="${i}">${c[0]}</li>`).join('')
+    : '<li class="none">No matching commands</li>';
+  palSel(0);
+}
+function palShow() {
+  if (booting || palOpen()) return;
+  prev = document.activeElement;
+  if ($('box').open) $('box').close();
+  $('pal').hidden = false; $('pin').value = ''; palRender();
+  requestAnimationFrame(() => { $('pal').classList.add('open'); $('pin').focus(); });
+}
+function palClose() {
+  if (!palOpen()) return;
+  $('pal').classList.remove('open');
+  setTimeout(() => { if (!palOpen()) $('pal').hidden = true; }, 200);
+  if (prev && prev.focus) prev.focus();
+}
+function palRun(i) {
+  const c = shown[i];
+  if (!c) return;
+  palClose(); c[1]();
+}
+$('kbtn').onclick = palShow;
+$('pin').oninput = palRender;
+$('pin').onkeydown = e => {
+  const n = shown.length;
+  if (e.key === 'ArrowDown' && n) { e.preventDefault(); palSel((sel + 1) % n); }
+  else if (e.key === 'ArrowUp' && n) { e.preventDefault(); palSel((sel - 1 + n) % n); }
+  else if (e.key === 'Enter') { e.preventDefault(); palRun(sel); }
+  else if (e.key === 'Tab') e.preventDefault();
+};
+$('plist').onclick = e => { const li = e.target.closest('li[data-i]'); if (li) palRun(+li.dataset.i); };
+$('plist').onmousemove = e => { const li = e.target.closest('li[data-i]'); if (li && +li.dataset.i !== sel) palSel(+li.dataset.i); };
+$('pal').onmousedown = e => { if (e.target === $('pal')) palClose(); };
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    palOpen() ? palClose() : palShow();
+  } else if (e.key === 'Escape') {
+    if (booting) skipBoot(); else palClose();
+  }
+});
