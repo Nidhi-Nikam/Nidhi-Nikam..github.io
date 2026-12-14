@@ -4,7 +4,7 @@ const files = {
     '    String role = <em>"Java Full Stack Developer"</em>;',
     '    String college = <em>"SIGCE, Computer Engg"</em>;',
     '    String year = <em>"Third year, Honors in Data Science"</em>;',
-    '    String[] hobbies = {<em>"dance"</em>, <em>"read"</em>, <em>"photography"</em>};',
+    '    String[] hobbies = {<em>"dance"</em>, <em>"reading"</em>, <em>"photography"</em>};',
     '',
     '    <b>boolean</b> openToInternship() {',
     '        <b>return true</b>;',
@@ -89,7 +89,7 @@ function run(type) {
     // add skillswap1.png, skillswap2.png, skillswap3.png to show screenshots
     [1, 2, 3].forEach(n => {
       const img = add('img', '', shots);
-      img.alt = 'SkillSwap screenshot ' + n;
+      img.alt = 'SkillSwap screenshot ' + n; img.tabIndex = 0;
       img.onerror = () => img.remove();
       img.src = `skillswap${n}.png`;
     });
@@ -97,7 +97,7 @@ function run(type) {
   }
 }
 
-function open(name) {
+function openFile(name) {
   const f = files[name];
   clearTimeout(timer);
   document.body.classList.remove('instant');
@@ -117,8 +117,8 @@ function open(name) {
     if (f.gallery) gallery();
     if (f.resume) fetch('resume.pdf', { method: 'HEAD' }).then(r => {
       if (!r.ok) throw 0;
-      link(add('div', 'links'), 'Download resume', 'resume.pdf');
-    }).catch(() => log('Resume coming soon.'));
+      if ($('tab').textContent === name) link(add('div', 'links'), 'Download resume', 'resume.pdf');
+    }).catch(() => { if ($('tab').textContent === name) log('Resume coming soon.'); });
     timer = null;
   };
   timer = setTimeout(done, f.lines.length * 250 + 300);
@@ -131,7 +131,7 @@ function open(name) {
 Object.keys(files).forEach(name => {
   const b = add('button', '', $('files'));
   b.textContent = name;
-  b.onclick = () => open(name);
+  b.onclick = () => openFile(name);
 });
 // gallery: put gallery1.jpg ... gallery8.jpg next to index.html
 function gallery() {
@@ -139,7 +139,7 @@ function gallery() {
   let left = 8;
   for (let n = 1; n <= 8; n++) {
     const img = add('img', '', box);
-    img.alt = 'Photo by Nidhi ' + n;
+    img.alt = 'Photo by Nidhi ' + n; img.tabIndex = 0;
     img.onerror = () => { img.remove(); if (!--left) log('Photos coming soon.'); };
     img.src = `gallery${n}.jpg`;
   }
@@ -154,6 +154,9 @@ document.addEventListener('click', e => {
   }
 });
 $('box').onclick = () => $('box').close();
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('aside img, .shots img')) e.target.click();
+});
 
 // themes
 const themes = ['Dark', 'Light', 'Dracula'];
@@ -179,7 +182,7 @@ $('form').onsubmit = e => {
   const c = $('in').value.trim().toLowerCase();
   $('in').value = '';
   if (!c) return;
-  if (commands[c]) return open(commands[c]);
+  if (commands[c]) return openFile(commands[c]);
   if (c === 'clear') return $('term').replaceChildren();
   log('$ ' + c, 'cmd');
   if (c === 'help') log(Object.keys(commands).join(', ') + ', theme, clear, hire');
@@ -194,7 +197,7 @@ $('form').onsubmit = e => {
 const hour = new Date().getHours();
 const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 files['Nidhi.java'].out = hello + ', recruiter! Type help below.';
-open('Nidhi.java');
+openFile('Nidhi.java');
 
 // zoom only the code: buttons, or Ctrl + scroll over the editor
 let size = 16;

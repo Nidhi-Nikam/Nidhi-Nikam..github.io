@@ -11,19 +11,18 @@ nav button.on{background:#37373d;color:#fff}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
 .tab{display:flex;justify-content:space-between;align-items:center;background:#252526;padding-right:10px}
 .tab span{background:#1e1e1e;padding:6px 18px;border-top:2px solid #007acc}
-.tools{display:flex;gap:6px}.tools button{background:none;border:1px solid #555;color:#aaa;border-radius:4px;font:13px inherit;padding:3px 10px;cursor:pointer}
+.tools{display:flex;gap:6px}.tools button{background:none;border:1px solid #555;color:#aaa;border-radius:4px;font-size:13px;font-family:inherit;padding:3px 10px;cursor:pointer}
 #code{font-size:var(--zoom,1em)}
-.line i{min-width:2em}
 .work{flex:1;display:flex;overflow:auto;animation:fade .3s}
 section{flex:1;padding:14px 16px;min-width:0}
 aside{width:300px;padding:24px;text-align:center}
 aside img{width:220px;height:220px;border-radius:50%;object-fit:cover;transition:box-shadow .3s}
 aside img:hover{box-shadow:0 0 30px #4ec9b0}
 aside h1{font-size:22px;margin-top:14px}
-aside p{color:#888}
+aside p{color:#9a9a9a}
 .line{display:flex;gap:16px;animation:type .45s steps(30) both}
 .line:hover{background:#2a2d2e}
-.line i{width:28px;text-align:right;color:#666;font-style:normal;flex:none}
+.line i{width:28px;text-align:right;color:#858585;font-style:normal;flex:none}
 .line span{white-space:pre-wrap;min-width:0}
 .line:last-child span::after{content:"▋";color:#aeafad;animation:blink 1s steps(1) infinite}
 b{font-weight:400;color:#c586c0}em{font-style:normal;color:#ce9178}u{text-decoration:none;color:#4ec9b0}s{text-decoration:none;color:#6a9955}
@@ -33,7 +32,7 @@ a{color:#4fc1ff}
 .links a{border:1px solid #007acc;border-radius:4px;padding:8px 16px;text-decoration:none}
 .links a:hover{background:#007acc;color:#fff}
 .shots{margin:16px 0 0 44px}.shots img{max-width:100%;border:1px solid #444;border-radius:8px;margin-bottom:12px}
-.term{border-top:1px solid #444;padding:8px 20px;height:130px;overflow:auto}
+.term{border-top:1px solid #444;padding:8px 20px;overflow:auto}
 .term p{font-size:13px;color:#999}
 #term div{white-space:pre-wrap}.cmd{color:#6a9955}
 .instant *{animation:none!important}
@@ -55,7 +54,8 @@ a{color:#4fc1ff}
  .run,.links,.shots{margin-left:0}
 }
 #form{display:flex;gap:8px;color:#6a9955}
-#in{flex:1;background:none;border:0;outline:0;color:inherit;font:inherit;color:#888}
+#in{flex:1;background:none;border:0;outline:0;color:inherit;font:inherit}
+#in::placeholder{color:#999;opacity:1}
 #in:focus{border-bottom:1px solid #007acc}
 .term{height:170px}
 aside img,.shots img{cursor:zoom-in}
@@ -64,11 +64,20 @@ dialog img{display:block;max-width:90vw;max-height:90vh;border-radius:10px}
 dialog::backdrop{background:#000d}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .gallery img{width:100%;height:150px;object-fit:cover}
+:focus-visible{outline:2px solid #4fc1ff;outline-offset:2px}
+#in:focus-visible{outline:0}
 /* light theme */
 body.light{background:#fff;color:#222}
 .light header,.light nav,.light .tab{background:#f3f3f3;color:#333}
 .light .tab span{background:#fff}
 .light nav button.on,.light nav button:hover,.light .line:hover{background:#e4e6f1;color:#000}
+.light a{color:#0066b8}
+.light .tools button{color:#555;border-color:#aaa}
+.light #in::placeholder{color:#666}
+.light .term p,.light aside p{color:#555}
+.light .line i{color:#6e6e6e}
+.light nav,.light nav button{color:#333}
+.light :focus-visible{outline-color:#0066b8}
 .light b{color:#af00db}.light em{color:#a31515}.light u{color:#267f99}.light s{color:#008000}
 /* dracula theme */
 body.dracula{background:#282a36;color:#f8f8f2}
@@ -76,4 +85,5 @@ body.dracula{background:#282a36;color:#f8f8f2}
 .dracula .tab span{background:#282a36;border-color:#bd93f9}
 .dracula nav button.on,.dracula nav button:hover,.dracula .line:hover{background:#44475a}
 .dracula footer{background:#bd93f9;color:#21222c}
+.dracula .term p,.dracula aside p{color:#a9acc0}
 .dracula b{color:#ff79c6}.dracula em{color:#f1fa8c}.dracula u{color:#8be9fd}.dracula s,.dracula .cmd{color:#50fa7b}
