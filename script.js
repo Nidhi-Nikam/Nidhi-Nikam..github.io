@@ -155,7 +155,8 @@ const files = {
   'gallery/': { cmd: 'ls gallery/', gallery: true, lines: [
     '<s>// Photography by Nidhi. Click to enlarge.</s>'] },
   'resume.pdf': { cmd: 'open resume.pdf', resume: true, lines: [
-    '<s>// Resume</s>'] },
+    '<s>// Resume: Java Full Stack Developer | Intern / Fresher</s>',
+    '<s>// Press View resume, or download the PDF.</s>'] },
   'contact.sh': { cmd: './contact.sh', run: 'links', lines: [
     '<s>#!/bin/bash</s>',
     '<b>echo</b> <em>"Open to internships. Say hi."</em>',
@@ -189,6 +190,7 @@ function link(parent, text, href) {
   const a = add('a', '', parent);
   a.textContent = text; a.href = href;
   if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
+  return a;
 }
 
 function run(type) {
@@ -272,7 +274,19 @@ function renderFile(name) {
     if (f.gallery) gallery();
     if (f.resume) fetch('resume.pdf', { method: 'HEAD' }).then(r => {
       if (!r.ok) throw 0;
-      if (activeFile === name) link(add('div', 'links'), 'Download resume', 'resume.pdf');
+      if (activeFile !== name) return;
+      const box = add('div', 'links');
+      const view = add('button', 'run', box);
+      view.textContent = 'View resume';
+      view.style.margin = 0;
+      view.onclick = () => {
+        $('proofTitle').textContent = 'Resume | Nidhi Nikam';
+        $('proofFrame').hidden = false; $('proofImage').hidden = true;
+        $('proofFrame').src = 'resume.pdf';
+        $('proofDownload').href = 'resume.pdf'; $('proofDownload').download = 'Nidhi_Nikam_Resume.pdf';
+        $('proofDialog').showModal();
+      };
+      link(box, 'Download resume', 'resume.pdf').download = 'Nidhi_Nikam_Resume.pdf';
     }).catch(() => { if (activeFile === name) log('Resume coming soon.'); });
     timer = null;
   };
@@ -506,6 +520,7 @@ const cmds = [
   ['Open Journey', () => openFile('journey.log')],
   ['Open Activity Monitor', () => openFile('activity.monitor')],
   ['Open Gallery', () => openFile('gallery/')],
+  ['Open Resume', () => openFile('resume.pdf')],
   ['Open Contact', () => openFile('contact.sh')],
   ['Change Theme', () => setTheme(theme + 1)],
   ['Open Terminal', () => { $('in').focus(); $('in').scrollIntoView({ block: 'nearest' }); }],
