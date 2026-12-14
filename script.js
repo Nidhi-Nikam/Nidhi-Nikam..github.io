@@ -1,0 +1,127 @@
+const files = {
+  'Nidhi.java': { cmd: 'java Nidhi', out: 'Hello, recruiter!', lines: [
+    '<b>public class</b> <u>Nidhi</u> {',
+    '    String role = <em>"Java Full Stack Developer"</em>;',
+    '    String college = <em>"SIGCE, Computer Engg"</em>;',
+    '    String year = <em>"Third year, Honors in Data Science"</em>;',
+    '    String[] hobbies = {<em>"dance"</em>, <em>"read"</em>, <em>"photography"</em>};',
+    '',
+    '    <b>boolean</b> openToInternship() {',
+    '        <b>return true</b>;',
+    '    }',
+    '}'] },
+  'SkillSwap.java': { cmd: 'mvn spring-boot:run', run: 'shots', lines: [
+    '<s>// Campus skill-exchange platform. Solo project.</s>',
+    '<s>// Students discover each other and swap skills.</s>',
+    '<b>class</b> <u>SkillSwapCampusConnect</u> {',
+    '    auth     = <em>"Spring Security + JWT"</em>;',
+    '    backend  = <em>"Spring Boot, REST APIs, layered"</em>;',
+    '    database = <em>"MySQL, JDBC"</em>;',
+    '    features = [<em>"profiles"</em>, <em>"discovery"</em>, <em>"swap requests"</em>];',
+    '}'] },
+  'skills.json': { cmd: 'cat skills.json', lines: [
+    '{',
+    '  <u>"backend"</u>: [<em>"Java"</em>, <em>"Spring Boot"</em>, <em>"Spring Security"</em>, <em>"JDBC"</em>],',
+    '  <u>"frontend"</u>: [<em>"HTML"</em>, <em>"CSS"</em>, <em>"JavaScript"</em>, <em>"React"</em>],',
+    '  <u>"database"</u>: [<em>"MySQL"</em>, <em>"SQL Server"</em>],',
+    '  <u>"tools"</u>: [<em>"Git"</em>, <em>"GitHub"</em>, <em>"Maven"</em>, <em>"VS Code"</em>]',
+    '}'] },
+  'journey.log': { cmd: 'tail -f journey.log', lines: [
+    '<u>[Jan 2026]</u> Coordinator, IGNITE 2K26 cultural fest',
+    '<u>[2025-26]</u>  Documentation Team Head, NSS SIGCE',
+    '<u>[2025-26]</u>  Documentation Head, Kalasangam Club',
+    '<u>[Aug 2025]</u> 3rd place, Mic &amp; Metaphor elocution',
+    '<u>[Jun 2025]</u> Started Full Stack Java training, RKDEMY',
+    '<u>[2024]</u>     Started B.E. Computer Engineering'] },
+  'contact.sh': { cmd: './contact.sh', run: 'links', lines: [
+    '<s>#!/bin/bash</s>',
+    '<b>echo</b> <em>"Open to internships. Say hi."</em>',
+    '<s># press Run</s>'] },
+  'resume.pdf': { cmd: 'open resume.pdf', resume: true, lines: [
+    '<s>// Resume</s>'] }
+};
+const links = [
+  ['Email', 'mailto:nidhinikam1904@gmail.com'],
+  ['LinkedIn', 'https://www.linkedin.com/in/nidhi-nikam-a57565308/'],
+  ['GitHub', 'https://github.com/Nidhi-Nikam'],
+  ['HackerRank', 'https://www.hackerrank.com/profile/nidhinikam1904']
+];
+const $ = id => document.getElementById(id);
+let timer;
+
+function log(text, cls = '') {
+  const d = document.createElement('div');
+  d.textContent = text; d.className = cls;
+  $('term').append(d);
+  $('term').parentElement.scrollTop = 1e6;
+}
+
+function add(tag, cls, parent = $('extra')) {
+  const e = document.createElement(tag);
+  e.className = cls; parent.append(e);
+  return e;
+}
+
+function link(parent, text, href) {
+  const a = add('a', '', parent);
+  a.textContent = text; a.href = href;
+  if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
+}
+
+function run(type) {
+  $('extra').innerHTML = '';
+  if (type === 'links') {
+    const box = add('div', 'links');
+    links.forEach(([t, h]) => link(box, t, h));
+    log('Choose a way to reach me.');
+  } else {
+    const box = add('div', 'links');
+    link(box, 'View code', 'https://github.com/Nidhi194/SkillSwap-CampusConnect');
+    const shots = add('div', 'shots');
+    // add skillswap1.png, skillswap2.png, skillswap3.png to show screenshots
+    [1, 2, 3].forEach(n => {
+      const img = add('img', '', shots);
+      img.alt = 'SkillSwap screenshot ' + n;
+      img.onerror = () => img.remove();
+      img.src = `skillswap${n}.png`;
+    });
+    log('SkillSwap ready.');
+  }
+}
+
+function open(name) {
+  const f = files[name];
+  clearTimeout(timer);
+  document.body.classList.remove('instant');
+  $('tab').textContent = name;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.textContent === name));
+  $('code').innerHTML = f.lines.map((l, i) =>
+    `<div class="line" style="animation-delay:${i * .25}s"><i>${i + 1}</i><span>${l || ' '}</span></div>`).join('');
+  $('extra').innerHTML = ''; $('term').innerHTML = '';
+  const done = () => {
+    log('$ ' + f.cmd, 'cmd');
+    if (f.out) log(f.out);
+    if (f.run) {
+      const b = add('button', 'run');
+      b.textContent = '▶ Run';
+      b.onclick = () => run(f.run);
+    }
+    if (f.resume) fetch('resume.pdf', { method: 'HEAD' }).then(r => {
+      if (!r.ok) throw 0;
+      link(add('div', 'links'), 'Download resume', 'resume.pdf');
+    }).catch(() => log('Resume coming soon.'));
+    timer = null;
+  };
+  timer = setTimeout(done, f.lines.length * 250 + 300);
+  $('skip').onclick = () => {
+    document.body.classList.add('instant');
+    if (timer) { clearTimeout(timer); done(); }
+  };
+}
+
+Object.keys(files).forEach(name => {
+  const b = add('button', '', $('files'));
+  b.textContent = name;
+  b.onclick = () => open(name);
+});
+open('Nidhi.java');

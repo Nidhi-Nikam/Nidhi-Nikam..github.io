@@ -1,0 +1,54 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1e1e1e;color:#d4d4d4;font:16px/1.8 "JetBrains Mono","Fira Code",Consolas,monospace;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header{background:#323233;color:#999;text-align:center;padding:6px}
+footer{background:#007acc;color:#fff;padding:2px 16px;font-size:14px}
+.app{flex:1;display:flex;min-height:0}
+nav{width:230px;background:#252526;padding:16px 0;color:#bbb}
+nav p{padding:0 18px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:2px 30px;cursor:pointer}
+nav button:hover{background:#2a2d2e}
+nav button.on{background:#37373d;color:#fff}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+.tab{display:flex;justify-content:space-between;align-items:center;background:#252526;padding-right:10px}
+.tab span{background:#1e1e1e;padding:6px 18px;border-top:2px solid #007acc}
+#skip{background:none;border:1px solid #555;color:#aaa;border-radius:4px;font:13px inherit;padding:3px 10px;cursor:pointer}
+.work{flex:1;display:flex;overflow:auto;animation:fade .3s}
+section{flex:1;padding:14px 16px;min-width:0}
+aside{width:300px;padding:24px;text-align:center}
+aside img{width:220px;height:220px;border-radius:50%;object-fit:cover;transition:box-shadow .3s}
+aside img:hover{box-shadow:0 0 30px #4ec9b0}
+aside h1{font-size:22px;margin-top:14px}
+aside p{color:#888}
+.line{display:flex;gap:16px;animation:type .45s steps(30) both}
+.line:hover{background:#2a2d2e}
+.line i{width:28px;text-align:right;color:#666;font-style:normal;flex:none}
+.line span{white-space:pre-wrap;min-width:0}
+.line:last-child span::after{content:"▋";color:#aeafad;animation:blink 1s steps(1) infinite}
+b{font-weight:400;color:#c586c0}em{font-style:normal;color:#ce9178}u{text-decoration:none;color:#4ec9b0}s{text-decoration:none;color:#6a9955}
+.run{margin:18px 0 0 44px;background:#16825d;color:#fff;border:0;border-radius:4px;padding:8px 18px;font:inherit;cursor:pointer}
+.links{margin:16px 0 0 44px;display:flex;flex-wrap:wrap;gap:12px}
+a{color:#4fc1ff}
+.links a{border:1px solid #007acc;border-radius:4px;padding:8px 16px;text-decoration:none}
+.links a:hover{background:#007acc;color:#fff}
+.shots{margin:16px 0 0 44px}.shots img{max-width:100%;border:1px solid #444;border-radius:8px;margin-bottom:12px}
+.term{border-top:1px solid #444;padding:8px 20px;height:130px;overflow:auto}
+.term p{font-size:13px;color:#999}
+#term div{white-space:pre-wrap}.cmd{color:#6a9955}
+.instant *{animation:none!important}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:800px){
+ body{height:auto;min-height:100vh}
+ .app{flex-direction:column}
+ nav{width:100%;padding:6px;overflow-x:auto}
+ nav p{display:none}
+ #files{display:flex}
+ nav button{width:auto;padding:4px 12px;white-space:nowrap}
+ .work{flex-direction:column;overflow:visible}
+ aside{width:100%;order:-1}
+ aside img{width:160px;height:160px}
+ body{font-size:14px}
+ .run,.links,.shots{margin-left:0}
+}
