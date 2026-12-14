@@ -10,7 +10,7 @@ nav button:hover{background:#2a2d2e}
 nav button.on{background:#37373d;color:#fff}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
 .tab{display:flex;justify-content:space-between;align-items:center;background:#252526;padding-right:10px}
-.tab span{background:#1e1e1e;padding:6px 18px;border-top:2px solid #007acc}
+.tab > span{background:#1e1e1e;padding:6px 18px;border-top:2px solid #007acc}
 .tools{display:flex;gap:6px}.tools button{background:none;border:1px solid #555;color:#aaa;border-radius:4px;font-size:13px;font-family:inherit;padding:3px 10px;cursor:pointer}
 #code{font-size:var(--zoom,1em)}
 .work{flex:1;display:flex;overflow:auto;animation:fade .3s}
@@ -207,3 +207,59 @@ body.dracula{--bgc:#282a36;--ov:#21222c;--sel:#44475a;--ac:#50fa7b;--bd:#44475a;
   .monprompt{width:100%;margin-left:22px}
   .mrow{gap:5px}
 }
+
+
+/* VS Code-style multi-file editor tabs */
+.tab{min-height:48px;gap:8px;overflow:hidden}
+.editor-tabs{display:flex;align-items:stretch;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.editor-tab{display:flex;align-items:center;flex:none;min-width:112px;max-width:220px;background:#2d2d2d;border-right:1px solid #1e1e1e;color:#aaa}
+.editor-tab.active{background:#1e1e1e;color:#eee;border-top:2px solid #007acc}
+.tab-open{display:flex;align-items:center;gap:8px;min-width:0;flex:1;padding:8px 4px 8px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tab-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-glyph{font-size:13px;font-weight:700;flex:none}
+.file-glyph.java{color:#e8a04a}.file-glyph.json{color:#e5c07b}.file-glyph.log{color:#4ec9b0}
+.file-glyph.monitor{color:#4ec9b0}.file-glyph.shell{color:#75be75}.file-glyph.pdf{color:#e06c75}.file-glyph.folder{color:#d7ba7d}
+.tab-close{width:26px;height:26px;flex:none;border:0;border-radius:4px;background:transparent;color:#999;font:inherit;font-size:18px;line-height:1;cursor:pointer}
+.tab-close:hover{background:#454545;color:#fff}
+.editor-tab:not(.active) .tab-close{opacity:0}
+.editor-tab:not(.active):hover .tab-close,.editor-tab.active .tab-close{opacity:1}
+.editor-tab:hover{background:#333}
+.tools{flex:none}
+.light .editor-tab{background:#ececec;color:#555;border-color:#ddd}
+.light .editor-tab.active{background:#fff;color:#222;border-top-color:#267f99}
+.light .tab-close:hover{background:#ddd;color:#222}
+.dracula .editor-tab{background:#282a36;color:#aaa}
+.dracula .editor-tab.active{background:#1e1f29;color:#f8f8f2;border-top-color:#bd93f9}
+
+/* Keep profile panel stationary; only editor content scrolls */
+.work{flex:1;min-height:0;overflow:hidden;animation:fade .3s}
+section{flex:1;min-width:0;min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+aside{flex:0 0 300px;width:300px;height:100%;align-self:stretch;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+aside img{flex:none}
+aside h1,aside p{flex:none}
+@media(max-width:800px){
+  .tab{align-items:flex-start;flex-wrap:wrap}
+  .editor-tabs{width:100%;flex-basis:100%;min-height:40px}
+  .tools{width:100%;justify-content:flex-end;padding:4px 0}
+  .work{flex-direction:column;overflow:hidden}
+  section{height:auto;min-height:180px;flex:1 1 auto}
+  aside{width:100%;height:auto;flex:0 0 auto;order:-1;overflow:visible;padding:14px}
+}
+
+
+/* Journey log proof links and in-page proof viewer */
+.proof-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.proof-open{border:1px solid var(--ac);border-radius:4px;background:transparent;color:var(--ac);padding:6px 10px;font:inherit;font-size:.82em;cursor:pointer}
+.proof-open:hover{background:var(--sel)}
+.commit .tag-academic{color:#d7ba7d}
+.proof-dialog{width:min(1100px,94vw);height:min(90vh,900px);max-width:none;max-height:none;padding:0;background:var(--bgc);color:inherit;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.proof-dialog::backdrop{background:rgba(0,0,0,.78)}
+.proof-toolbar{height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px;background:var(--ov);border-bottom:1px solid var(--bd)}
+.proof-toolbar>div{display:flex;align-items:center;gap:14px}
+.proof-toolbar a{font-size:.85em}
+.proof-toolbar button{background:transparent;border:1px solid var(--bd);color:inherit;border-radius:4px;padding:2px 10px;font:inherit;cursor:pointer}
+#proofFrame{display:block;width:100%;height:calc(100% - 48px);border:0;background:white}
+#proofImage{display:block;max-width:100%;max-height:calc(100% - 48px);width:auto;height:auto;object-fit:contain;margin:0 auto}
+@media(max-width:800px){.proof-dialog{width:96vw;height:88vh}.proof-actions{margin-left:0}}
+
+#proofFrame[hidden],#proofImage[hidden]{display:none}

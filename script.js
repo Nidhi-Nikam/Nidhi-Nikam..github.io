@@ -1,14 +1,32 @@
 // ---- EASY TO UPDATE DATA ----
 // Journey: newest first. Add a commit by adding one object here.
 const journey = [
+  { date: 'Aug–Sep 2026', tag: 'certification', title: 'NPTEL Elite — Software Conceptual Design', desc: 'IIT Bombay | Score: 72%',
+    more: [['provider', 'NPTEL / IIT Bombay'], ['course', 'Software Conceptual Design'], ['result', 'Elite certificate · 72%'], ['duration', '4 weeks · Aug–Sep 2026']],
+    proofs: [{ label: 'View NPTEL certificate', file: 'proofs/nptel-software-conceptual-design-public.png', type: 'image' }] },
+  { date: '30 Jul 2026', tag: 'certification', title: 'AI & MS Excel Live Webinar', desc: 'Thinking Bridge | Certificate of Completion',
+    more: [['provider', 'Thinking Bridge'], ['topics', 'AI, MS Excel, Power Query, finance use cases, VBA with AI'], ['issued', '30 July 2026']],
+    proofs: [{ label: 'View AI & MS Excel certificate', file: 'proofs/thinking-bridge-ai-excel-webinar.webp', type: 'image' }] },
   { date: 'Jan 2026',  tag: 'lead',  title: 'Coordinator, IGNITE 2K26', desc: 'Cultural fest',
     more: [['role', 'Coordinator'], ['event', 'IGNITE 2K26 cultural fest'], ['when', 'Jan 2026']] },
+  { date: 'Dec 08 2025', tag: 'certification', title: 'Planning a Generative AI Project', desc: 'AWS Training & Certification',
+    more: [['provider', 'AWS Training & Certification'], ['completed', '08 December 2025']],
+    proofs: [{ label: 'View AWS certificate', file: 'proofs/aws-planning-generative-ai-project.pdf', type: 'pdf' }] },
+  { date: 'Dec 04 2025', tag: 'certification', title: 'Introduction to Generative AI — Art of the Possible', desc: 'AWS Training & Certification',
+    more: [['provider', 'AWS Training & Certification'], ['completed', '04 December 2025']],
+    proofs: [{ label: 'View AWS certificate', file: 'proofs/aws-introduction-generative-ai.pdf', type: 'pdf' }] },
   { date: '2025-26',   tag: 'lead',  title: 'Documentation Team Head', desc: 'NSS SIGCE',
     more: [['role', 'Documentation Team Head'], ['unit', 'NSS SIGCE'], ['when', '2025-26']] },
   { date: '2025-26',   tag: 'lead',  title: 'Documentation Head', desc: 'Kalasangam Club',
     more: [['role', 'Documentation Head'], ['club', 'Kalasangam Club'], ['when', '2025-26']] },
   { date: 'Aug 2025',  tag: 'award', title: '3rd place, elocution', desc: 'Mic & Metaphor elocution',
     more: [['result', '3rd place'], ['event', 'Mic & Metaphor elocution'], ['when', 'Aug 2025']] },
+  { date: '09 Jul 2025', tag: 'academic', title: 'Mumbai University — Semester II Result', desc: 'B.E. Computer Engineering | SGPA: 7.34',
+    more: [['university', 'University of Mumbai'], ['exam', 'Semester II · Summer 2025'], ['result', 'SGPA 7.34 · CGPA 7.64 · 68.27%'], ['note', 'Public preview hides student identifiers']],
+    proofs: [{ label: 'View Semester II grade card', file: 'proofs/mumbai-university-semester-2-redacted.pdf', type: 'pdf' }] },
+  { date: '27 Mar 2025', tag: 'academic', title: 'Mumbai University — Semester I Result', desc: 'B.E. Computer Engineering | SGPA: 7.93',
+    more: [['university', 'University of Mumbai'], ['exam', 'Semester I · Winter 2024'], ['result', 'SGPA 7.93 · 72.50%'], ['note', 'Public preview hides student identifiers']],
+    proofs: [{ label: 'View Semester I grade card', file: 'proofs/mumbai-university-semester-1-redacted.pdf', type: 'pdf' }] },
   { date: 'Jun 2025',  tag: 'learn', title: 'Started Full Stack Java training', desc: 'RKDEMY',
     more: [['course', 'Full Stack Java'], ['at', 'RKDEMY'], ['when', 'Jun 2025']] },
   { date: '2024',      tag: 'init',  title: 'Started B.E. Computer Engineering', desc: 'SIGCE, Navi Mumbai',
@@ -75,13 +93,14 @@ function gitHTML() {
     const separator = year !== lastYear ? `<div class="year-separator">${esc(year)}</div>` : '';
     lastYear = year;
     const id = 'c' + i;
-    const category = ['lead', 'award', 'learn', 'certification'].includes(c.tag) ? c.tag : 'other';
+    const category = ['lead', 'award', 'learn', 'certification', 'academic'].includes(c.tag) ? c.tag : 'other';
     return separator + `<div class="commit ${i === 0 ? 'latest' : ''}" style="animation-delay:${i * .12}s">` +
       `<button class="chead" aria-expanded="false" aria-controls="${id}">` +
       `<span class="ctitle"><u>${hash(c.date + c.title)}</u>${i ? '' : ' <span class="ref">(HEAD -&gt; main)</span>'} <b class="tag-${category}">${esc(c.tag)}:</b> ${esc(c.title)}</span>` +
       `<span class="cmeta">Date: ${esc(c.date)}</span><span class="cmeta">${esc(c.desc)}</span></button>` +
       `<div class="cdet" id="${id}"><div><div class="cin">` +
       c.more.map(([k, v]) => `<div class="drow"><u>${esc(k)}</u><span>${esc(v)}</span></div>`).join('') +
+      (c.proofs ? `<div class="proof-actions">${c.proofs.map(proof => `<button class="proof-open" type="button" data-proof="${esc(proof.file)}" data-proof-type="${esc(proof.type)}" data-proof-title="${esc(proof.label)}">${esc(proof.label)} ↗</button>`).join('')}</div>` : '') +
       `</div></div></div></div>`;
   }).join('');
   return '<div class="git">' + items + '</div>';
@@ -184,17 +203,50 @@ function run(type) {
   }
 }
 
-function openFile(name) {
+let openTabs = [];
+let activeFile = null;
+const scrollPositions = Object.create(null);
+const editorScroll = document.querySelector('.work section');
+editorScroll.addEventListener('scroll', () => {
+  if (activeFile) scrollPositions[activeFile] = editorScroll.scrollTop;
+}, { passive: true });
+
+function fileGlyph(name) {
+  if (name.endsWith('.java')) return ['J', 'java'];
+  if (name.endsWith('.json')) return ['{}', 'json'];
+  if (name.endsWith('.log')) return ['≡', 'log'];
+  if (name.endsWith('.monitor')) return ['◉', 'monitor'];
+  if (name.endsWith('.sh')) return ['$ ', 'shell'];
+  if (name.endsWith('.pdf')) return ['PDF', 'pdf'];
+  if (name.endsWith('/')) return ['▸', 'folder'];
+  return ['•', 'default'];
+}
+function renderTabs() {
+  $('tablist').innerHTML = openTabs.map(name => {
+    const [glyph, type] = fileGlyph(name);
+    const active = name === activeFile;
+    return `<div class="editor-tab ${active ? 'active' : ''}" role="presentation">` +
+      `<button class="tab-open" type="button" role="tab" aria-selected="${active}" data-file="${esc(name)}">` +
+      `<span class="file-glyph ${type}">${glyph}</span><span class="tab-name">${esc(name)}</span></button>` +
+      `<button class="tab-close" type="button" aria-label="Close ${esc(name)}" data-close="${esc(name)}">×</button></div>`;
+  }).join('');
+}
+function renderFile(name) {
   const f = files[name];
+  if (!f) return;
+  if (activeFile) scrollPositions[activeFile] = editorScroll.scrollTop;
   clearTimeout(timer);
   document.body.classList.remove('instant');
-  $('tab').textContent = name;
+  activeFile = name;
+  renderTabs();
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.textContent === name));
   $('code').innerHTML = f.html ? f.html() : f.lines.map((l, i) =>
     `<div class="line" style="animation-delay:${i * .25}s"><i>${i + 1}</i><span>${l || ' '}</span></div>`).join('');
+  editorScroll.scrollTop = scrollPositions[name] || 0;
   tick();
   $('extra').innerHTML = ''; $('term').innerHTML = '';
   const done = () => {
+    if (activeFile !== name) return;
     log('$ ' + f.cmd, 'cmd');
     if (f.out) log(f.out);
     if (f.run) {
@@ -205,8 +257,8 @@ function openFile(name) {
     if (f.gallery) gallery();
     if (f.resume) fetch('resume.pdf', { method: 'HEAD' }).then(r => {
       if (!r.ok) throw 0;
-      if ($('tab').textContent === name) link(add('div', 'links'), 'Download resume', 'resume.pdf');
-    }).catch(() => { if ($('tab').textContent === name) log('Resume coming soon.'); });
+      if (activeFile === name) link(add('div', 'links'), 'Download resume', 'resume.pdf');
+    }).catch(() => { if (activeFile === name) log('Resume coming soon.'); });
     timer = null;
   };
   timer = setTimeout(done, (f.html ? f.n : f.lines.length) * 250 + 300);
@@ -215,6 +267,29 @@ function openFile(name) {
     if (timer) { clearTimeout(timer); done(); }
   };
 }
+function openFile(name) {
+  if (!files[name]) return;
+  if (!openTabs.includes(name)) openTabs.push(name);
+  renderFile(name);
+}
+$('tablist').addEventListener('click', e => {
+  const close = e.target.closest('[data-close]');
+  if (close) {
+    const name = close.dataset.close;
+    const index = openTabs.indexOf(name);
+    openTabs = openTabs.filter(file => file !== name);
+    if (activeFile === name) {
+      const next = openTabs[Math.min(index, openTabs.length - 1)] || 'Nidhi.java';
+      if (!openTabs.includes(next)) openTabs.push(next);
+      renderFile(next);
+    } else {
+      renderTabs();
+    }
+    return;
+  }
+  const tab = e.target.closest('[data-file]');
+  if (tab) renderFile(tab.dataset.file);
+});
 
 Object.keys(files).forEach(name => {
   const b = add('button', '', $('files'));
@@ -321,6 +396,20 @@ document.querySelector('section').addEventListener('wheel', e => {
 
 // git commit click: reveal details
 $('code').addEventListener('click', e => {
+  const proof = e.target.closest('.proof-open');
+  if (proof) {
+    const dialog = $('proofDialog');
+    const isPdf = proof.dataset.proofType === 'pdf';
+    $('proofTitle').textContent = proof.dataset.proofTitle || 'Certificate proof';
+    $('proofFrame').hidden = !isPdf;
+    $('proofImage').hidden = isPdf;
+    $('proofFrame').src = isPdf ? proof.dataset.proof : 'about:blank';
+    $('proofImage').src = isPdf ? '' : proof.dataset.proof;
+    $('proofDownload').href = proof.dataset.proof;
+    $('proofDownload').download = proof.dataset.proof.split('/').pop();
+    dialog.showModal();
+    return;
+  }
   const skill = e.target.closest('.skill-token');
   if (skill) {
     const name = skill.dataset.skill;
@@ -340,6 +429,11 @@ $('code').addEventListener('click', e => {
   if (!b) return;
   const c = b.parentElement, open = c.classList.toggle('open');
   b.setAttribute('aria-expanded', open);
+});
+
+$('proofClose').onclick = () => $('proofDialog').close();
+$('proofDialog').addEventListener('click', e => {
+  if (e.target === $('proofDialog')) $('proofDialog').close();
 });
 
 // live clock for activity.monitor
