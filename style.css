@@ -291,3 +291,62 @@ aside h1,aside p{flex:none}
 .nf-home:hover{background:var(--sel)}
 
 .file-glyph.markdown{color:#519aba}
+
+/* Recruiter navigation and compact profile actions */
+.profile-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.profile-cta{min-height:40px;padding:6px 12px;border:1px solid #007acc;border-radius:4px;background:transparent;color:#4fc1ff;font:inherit;font-size:.82em;cursor:pointer}
+.profile-cta.primary{background:#007acc;color:#fff}
+.profile-cta:hover{background:#075a91;color:#fff}
+.light .profile-cta{color:#0066b8;border-color:#267f99}
+.light .profile-cta.primary{background:#267f99;color:#fff}
+.light .profile-cta:hover{background:#0066b8;color:#fff}
+.dracula .profile-cta{color:#8be9fd;border-color:#bd93f9}
+.dracula .profile-cta.primary{background:#bd93f9;color:#21222c}
+.dracula .profile-cta:hover{background:#8be9fd;color:#21222c}
+#files button{min-height:36px}
+.work section{scroll-behavior:smooth}
+#term div,.cmeta,.drow span{overflow-wrap:anywhere}
+
+@media(max-width:1024px){
+  nav{width:205px;flex:none}
+  aside{flex-basis:250px;width:250px;padding:20px}
+}
+
+@media(max-width:800px){
+  nav{width:100%;flex:none;overflow:visible}
+  aside{width:100%;flex:0 0 auto}
+  #files{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+  #files button{min-height:44px}
+  nav button{width:100%;min-width:0;min-height:44px;padding:5px 8px;white-space:normal;overflow-wrap:anywhere}
+  .profile-actions{margin-top:12px}
+  .profile-cta{min-height:44px}
+  .tools button{min-height:40px}
+  #in{min-width:0;min-height:40px}
+  .proof-toolbar button,#plist li{min-height:40px}
+}
+
+@media(max-width:480px){
+  body{font-size:13px}
+  header{padding:5px 8px}
+  footer{font-size:12px;padding:3px 10px}
+  nav{padding:5px}
+  #files{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  nav button{padding:6px 9px;text-align:left}
+  .tab{padding-right:6px}
+  .editor-tab{min-width:104px}
+  .tools{justify-content:flex-start;gap:5px}
+  .tools button{padding:5px 8px}
+  section{padding:10px}
+  .line{gap:8px}
+  .line i,.jsonline>i{width:22px}
+  .skill-hint,.skill-detail{margin-left:30px}
+  .drow{flex-wrap:wrap;gap:4px 10px}
+  .faq-file{padding:6px 0 20px}
+  .faq-heading{flex-direction:column;gap:8px}
+  .faq-count{margin-top:0}
+  .gallery{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  .term{height:160px;padding:8px 12px}
+  #form{gap:6px}
+  .profile-cta{flex:1 1 120px}
+}
+.shots:not(.gallery) img{height:auto}

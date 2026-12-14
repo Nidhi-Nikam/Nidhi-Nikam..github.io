@@ -155,13 +155,23 @@ const files = {
   'gallery/': { cmd: 'ls gallery/', gallery: true, lines: [
     '<s>// Photography by Nidhi. Click to enlarge.</s>'] },
   'resume.pdf': { cmd: 'open resume.pdf', resume: true, lines: [
-    '<s>// Resume: Java Full Stack Developer | Intern / Fresher</s>',
-    '<s>// Press View resume, or download the PDF.</s>'] },
+    '<s>// Resume</s>'] },
   'contact.sh': { cmd: './contact.sh', run: 'links', lines: [
     '<s>#!/bin/bash</s>',
     '<b>echo</b> <em>"Open to internships. Say hi."</em>',
     '<s># press Run</s>'] },
   'FAQ.md': { cmd: 'cat FAQ.md', html: faqHTML, n: faqItems.length }
+};
+const sectionLabels = {
+  'Nidhi.java': 'About',
+  'skills.json': 'Skills',
+  'Projects.java': 'Projects',
+  'journey.log': 'Experience & Certifications',
+  'activity.monitor': 'Activity',
+  'gallery/': 'Gallery',
+  'resume.pdf': 'Resume',
+  'contact.sh': 'Contact',
+  'FAQ.md': 'FAQ'
 };
 const EMAIL = 'nidhinikam1904@gmail.com';
 const links = [
@@ -190,7 +200,6 @@ function link(parent, text, href) {
   const a = add('a', '', parent);
   a.textContent = text; a.href = href;
   if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
-  return a;
 }
 
 function run(type) {
@@ -256,7 +265,12 @@ function renderFile(name) {
   document.body.classList.remove('instant');
   activeFile = name;
   renderTabs();
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.textContent === name));
+  document.querySelectorAll('#files button').forEach(b => {
+    const active = b.dataset.file === name;
+    b.classList.toggle('on', active);
+    if (active) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   $('code').innerHTML = f.html ? f.html() : f.lines.map((l, i) =>
     `<div class="line" style="animation-delay:${i * .25}s"><i>${i + 1}</i><span>${l || ' '}</span></div>`).join('');
   editorScroll.scrollTop = scrollPositions[name] || 0;
@@ -274,19 +288,7 @@ function renderFile(name) {
     if (f.gallery) gallery();
     if (f.resume) fetch('resume.pdf', { method: 'HEAD' }).then(r => {
       if (!r.ok) throw 0;
-      if (activeFile !== name) return;
-      const box = add('div', 'links');
-      const view = add('button', 'run', box);
-      view.textContent = 'View resume';
-      view.style.margin = 0;
-      view.onclick = () => {
-        $('proofTitle').textContent = 'Resume | Nidhi Nikam';
-        $('proofFrame').hidden = false; $('proofImage').hidden = true;
-        $('proofFrame').src = 'resume.pdf';
-        $('proofDownload').href = 'resume.pdf'; $('proofDownload').download = 'Nidhi_Nikam_Resume.pdf';
-        $('proofDialog').showModal();
-      };
-      link(box, 'Download resume', 'resume.pdf').download = 'Nidhi_Nikam_Resume.pdf';
+      if (activeFile === name) link(add('div', 'links'), 'Download resume', 'resume.pdf');
     }).catch(() => { if (activeFile === name) log('Resume coming soon.'); });
     timer = null;
   };
@@ -322,8 +324,14 @@ $('tablist').addEventListener('click', e => {
 
 Object.keys(files).forEach(name => {
   const b = add('button', '', $('files'));
-  b.textContent = name;
+  b.textContent = sectionLabels[name] || name;
+  b.dataset.file = name;
+  b.title = `${sectionLabels[name] || name} — ${name}`;
   b.onclick = () => openFile(name);
+});
+$('workProfileActions').addEventListener('click', e => {
+  const button = e.target.closest('[data-open-file]');
+  if (button) openFile(button.dataset.openFile);
 });
 // gallery: put gallery1.jpg ... gallery8.jpg next to index.html
 function gallery() {
@@ -520,7 +528,6 @@ const cmds = [
   ['Open Journey', () => openFile('journey.log')],
   ['Open Activity Monitor', () => openFile('activity.monitor')],
   ['Open Gallery', () => openFile('gallery/')],
-  ['Open Resume', () => openFile('resume.pdf')],
   ['Open Contact', () => openFile('contact.sh')],
   ['Change Theme', () => setTheme(theme + 1)],
   ['Open Terminal', () => { $('in').focus(); $('in').scrollIntoView({ block: 'nearest' }); }],
