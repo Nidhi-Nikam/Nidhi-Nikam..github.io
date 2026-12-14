@@ -146,3 +146,64 @@ body.dracula{--bgc:#282a36;--ov:#21222c;--sel:#44475a;--ac:#50fa7b;--bd:#44475a;
 #kbtn{font-size:12px}
 @media(prefers-reduced-motion:reduce){#boot,.pal,.palbox,.cdet,#bootbar{transition:none}}
 @media(max-width:800px){.tools{flex-wrap:wrap;justify-content:flex-end;padding:4px 0}.tab span{padding:6px 10px}}
+
+
+/* ---- skills.json interactive editor ---- */
+.json-editor{font:inherit}
+.jsonline{display:flex;gap:16px;min-height:1.9em;animation:fade .3s both}
+.jsonline>i{width:28px;flex:none;text-align:right;color:#858585;font-style:normal;user-select:none}
+.jsonkey{color:#9cdcfe}
+.skill-token{display:inline;border:0;background:transparent;color:#ce9178;font:inherit;padding:0 1px;cursor:pointer;border-radius:3px}
+.skill-token:hover,.skill-token[aria-pressed="true"]{background:rgba(78,201,176,.16);color:var(--ac);text-decoration:underline;text-underline-offset:3px}
+.skill-hint{margin:14px 0 0 44px;color:inherit;opacity:.58;font-size:.82em}
+.skill-detail{margin:12px 0 0 44px;max-width:560px;padding:12px 14px;border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:5px;background:var(--ov);animation:fade .2s}
+.skill-detail-title{display:block;color:var(--ac);margin-bottom:4px}
+.skill-detail p{font-size:.9em;opacity:.85}
+.light .skill-token{color:#a31515}
+.light .skill-token:hover,.light .skill-token[aria-pressed="true"]{color:#267f99}
+.dracula .skill-token{color:#f1fa8c}
+.dracula .skill-token:hover,.dracula .skill-token[aria-pressed="true"]{color:#8be9fd}
+
+/* ---- journey timeline refinements ---- */
+.year-separator{margin:12px 0 8px 3px;padding:2px 0 2px 30px;color:var(--ac);font-size:.82em;letter-spacing:.08em;border-bottom:1px solid var(--bd);opacity:.9}
+.commit{transition:background .18s}
+.commit:hover::after{box-shadow:0 0 0 4px rgba(78,201,176,.13)}
+.commit.latest .chead{font-weight:500}
+.commit .tag-lead{color:#c586c0}
+.commit .tag-award{color:#d7ba7d}
+.commit .tag-learn{color:#4ec9b0}
+.commit .tag-certification{color:#569cd6}
+.commit .tag-other{color:#9cdcfe}
+.light .commit .tag-lead{color:#af00db}
+.light .commit .tag-award{color:#8a6200}
+.light .commit .tag-learn{color:#267f99}
+.light .commit .tag-certification{color:#0066b8}
+.dracula .commit .tag-lead{color:#ff79c6}
+.dracula .commit .tag-award{color:#f1fa8c}
+.dracula .commit .tag-learn{color:#8be9fd}
+.dracula .commit .tag-certification{color:#bd93f9}
+
+/* ---- activity monitor refinements ---- */
+.monh{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
+.monprompt{margin-left:auto;opacity:.72;font-size:.92em}
+.mrow{transition:background .18s}
+.mrow em{transition:color .18s}
+.mrow:hover em{color:var(--ac)}
+.m-learning u{color:#4ec9b0}
+.m-exploring u{color:#569cd6}
+.m-practicing u{color:#d7ba7d}
+.m-academic u{color:#c586c0}
+.m-specialization u{color:#9cdcfe}
+.m-availability u{color:#4ec9b0}
+.light .m-learning u,.light .m-availability u{color:#267f99}
+.light .m-exploring u{color:#0066b8}
+.light .m-practicing u{color:#8a6200}
+.light .m-academic u{color:#af00db}
+.light .m-specialization u{color:#267f99}
+@media(max-width:800px){
+  .jsonline{gap:8px;overflow-wrap:anywhere}
+  .jsonline>i{width:22px}
+  .skill-hint,.skill-detail{margin-left:30px}
+  .monprompt{width:100%;margin-left:22px}
+  .mrow{gap:5px}
+}

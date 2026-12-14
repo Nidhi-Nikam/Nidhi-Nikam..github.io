@@ -24,24 +24,73 @@ const activity = [
   ['Availability', 'Open to Internships', true]
 ];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// decorative short hash made from the title
+// Decorative portfolio commit identifier; not a real Git commit hash.
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, '0').slice(0, 7); };
+
+const skillDetails = {
+  'Java': 'Programming language used for object-oriented application development.',
+  'Spring Boot': 'Java framework used to build backend applications and REST APIs.',
+  'Spring Security': 'Framework for authentication and authorization in Java applications.',
+  'JDBC': 'Java API used to connect applications with relational databases.',
+  'HTML': 'Markup language used to structure web pages.',
+  'CSS': 'Stylesheet language used to style and lay out web pages.',
+  'JavaScript': 'Programming language used to add interactions to web pages.',
+  'React': 'JavaScript library for building component-based user interfaces.',
+  'MySQL': 'Relational database management system used to store and query data.',
+  'SQL Server': 'Microsoft relational database management system.',
+  'Power BI': 'Business intelligence tool used to transform data and build reports.',
+  'Excel': 'Spreadsheet tool used for organizing, analyzing and presenting data.',
+  'Git': 'Version control system used to track changes in code.',
+  'GitHub': 'Platform for hosting Git repositories and collaborating on code.',
+  'Maven': 'Build automation and dependency management tool for Java projects.',
+  'VS Code': 'Code editor used for development.'
+};
+const skillGroups = {
+  backend: ['Java', 'Spring Boot', 'Spring Security', 'JDBC'],
+  frontend: ['HTML', 'CSS', 'JavaScript', 'React'],
+  database: ['MySQL', 'SQL Server'],
+  analytics: ['Power BI', 'Excel'],
+  tools: ['Git', 'GitHub', 'Maven', 'VS Code']
+};
+function skillsHTML() {
+  const rows = Object.entries(skillGroups).map(([group, skills], index) =>
+    `<div class="jsonline"><i>${index + 2}</i><span><span class="jsonkey">"${group}"</span>: [` +
+    skills.map((skill, i) => `<button class="skill-token" type="button" data-skill="${esc(skill)}">"${esc(skill)}"</button>${i < skills.length - 1 ? ',' : ''}`).join(' ') +
+    `]</span></div>`
+  ).join('');
+  return `<div class="json-editor"><div class="jsonline"><i>1</i><span>{</span></div>` + rows +
+    `<div class="jsonline"><i>${Object.keys(skillGroups).length + 2}</i><span>}</span></div>` +
+    `<p class="skill-hint">Select any skill to view what it is used for.</p></div>`;
+}
+function yearLabel(date) {
+  const match = String(date).match(/(20\d{2})/);
+  if (!match) return 'Earlier';
+  if (/\d{4}-\d{2}/.test(date)) return match[1] + '–' + String(Number(match[1]) + 1).slice(-2);
+  return match[1];
+}
 function gitHTML() {
-  return '<div class="git">' + journey.map((c, i) => {
+  let lastYear = '';
+  const items = journey.map((c, i) => {
+    const year = yearLabel(c.date);
+    const separator = year !== lastYear ? `<div class="year-separator">${esc(year)}</div>` : '';
+    lastYear = year;
     const id = 'c' + i;
-    return `<div class="commit" style="animation-delay:${i * .25}s">` +
+    const category = ['lead', 'award', 'learn', 'certification'].includes(c.tag) ? c.tag : 'other';
+    return separator + `<div class="commit ${i === 0 ? 'latest' : ''}" style="animation-delay:${i * .12}s">` +
       `<button class="chead" aria-expanded="false" aria-controls="${id}">` +
-      `<span class="ctitle"><u>${hash(c.date + c.title)}</u>${i ? '' : ' <span class="ref">(HEAD -&gt; main)</span>'} <b>${esc(c.tag)}:</b> ${esc(c.title)}</span>` +
+      `<span class="ctitle"><u>${hash(c.date + c.title)}</u>${i ? '' : ' <span class="ref">(HEAD -&gt; main)</span>'} <b class="tag-${category}">${esc(c.tag)}:</b> ${esc(c.title)}</span>` +
       `<span class="cmeta">Date: ${esc(c.date)}</span><span class="cmeta">${esc(c.desc)}</span></button>` +
       `<div class="cdet" id="${id}"><div><div class="cin">` +
       c.more.map(([k, v]) => `<div class="drow"><u>${esc(k)}</u><span>${esc(v)}</span></div>`).join('') +
       `</div></div></div></div>`;
-  }).join('') + '</div>';
+  }).join('');
+  return '<div class="git">' + items + '</div>';
 }
 function monitorHTML() {
-  return '<div class="mon"><div class="monh"><span class="dot"></span>LIVE &nbsp;nidhi@os:~$ ./activity.monitor</div>' +
-    activity.map(([k, v, d]) => `<div class="mrow"><u>${esc(k)}</u><span class="mlead"></span>${d ? '<span class="dot"></span>' : ''}<em>${esc(v)}</em></div>`).join('') +
-    '<div class="mfoot">refreshed <span id="mtime"></span></div></div>';
+  const categories = ['learning', 'exploring', 'practicing', 'academic', 'specialization', 'availability'];
+  return '<div class="mon"><div class="monh"><span class="dot"></span><span>NIDHI OS | ACTIVITY MONITOR v1.0</span><span class="monprompt">nidhi@workspace:~$ ./activity.monitor</span></div>' +
+    activity.map(([k, v, d], i) => `<div class="mrow m-${categories[i] || 'default'}"><u>${esc(k)}</u><span class="mlead"></span>${d ? '<span class="dot"></span>' : ''}<em>${esc(v)}</em></div>`).join('') +
+    '<div class="mfoot">last refreshed <span id="mtime"></span></div></div>';
 }
 let booting = false, skipBoot = () => {};
 
@@ -58,13 +107,7 @@ const files = {
     '        <b>return true</b>;',
     '    }',
     '}'] },
-  'skills.json': { cmd: 'cat skills.json', lines: [
-    '{',
-    '  <u>"backend"</u>: [<em>"Java"</em>, <em>"Spring Boot"</em>, <em>"Spring Security"</em>, <em>"JDBC"</em>],',
-    '  <u>"frontend"</u>: [<em>"HTML"</em>, <em>"CSS"</em>, <em>"JavaScript"</em>, <em>"React"</em>],',
-    '  <u>"database"</u>: [<em>"MySQL"</em>, <em>"SQL Server"</em>],',
-    '  <u>"tools"</u>: [<em>"Git"</em>, <em>"GitHub"</em>, <em>"Maven"</em>, <em>"VS Code"</em>]',
-    '}'] },
+  'skills.json': { cmd: 'cat skills.json', html: skillsHTML, n: Object.values(skillGroups).flat().length },
   'Projects.java': { cmd: 'mvn spring-boot:run', run: 'shots', lines: [
     '<s>// Projects</s>',
     '<s>// Campus skill-exchange platform. Solo project.</s>',
@@ -218,7 +261,7 @@ $('theme').onclick = () => setTheme(theme + 1);
 setTheme(theme);
 
 // typeable terminal
-const helpText = () => Object.keys(commands).join(', ') + ', theme, clear, hire (Ctrl+K: command palette)';
+const helpText = () => Object.keys(commands).join(', ') + ', git log, git log --oneline, cat skills.json, theme, clear, hire (Ctrl+K: command palette)';
 const commands = {
   about: 'Nidhi.java', projects: 'Projects.java', skills: 'skills.json',
   journey: 'journey.log', activity: 'activity.monitor', contact: 'contact.sh', gallery: 'gallery/', resume: 'resume.pdf'
@@ -229,6 +272,23 @@ $('form').onsubmit = e => {
   $('in').value = '';
   if (!c) return;
   if (commands[c]) return openFile(commands[c]);
+  if (c === 'cat skills.json') return openFile('skills.json');
+  if (c === 'git log --oneline') {
+    log('$ git log --oneline', 'cmd');
+    journey.forEach((entry, i) => log(`${hash(entry.date + entry.title)}${i === 0 ? ' (HEAD -> main)' : ''} ${entry.tag}: ${entry.title}`));
+    return;
+  }
+  if (c === 'git log') {
+    log('$ git log', 'cmd');
+    journey.forEach((entry, i) => {
+      log(`commit ${hash(entry.date + entry.title)}${i === 0 ? ' (HEAD -> main)' : ''}`);
+      log(`Date: ${entry.date}`);
+      log(`${entry.tag}: ${entry.title}`);
+      log(entry.desc);
+      log('');
+    });
+    return;
+  }
   if (c === 'clear') return $('term').replaceChildren();
   log('$ ' + c, 'cmd');
   if (c === 'help') log(helpText());
@@ -261,6 +321,21 @@ document.querySelector('section').addEventListener('wheel', e => {
 
 // git commit click: reveal details
 $('code').addEventListener('click', e => {
+  const skill = e.target.closest('.skill-token');
+  if (skill) {
+    const name = skill.dataset.skill;
+    $('extra').innerHTML = '';
+    const panel = add('div', 'skill-detail');
+    const heading = add('strong', 'skill-detail-title', panel);
+    heading.textContent = name;
+    const description = add('p', '', panel);
+    description.textContent = skillDetails[name] || 'Skill information coming soon.';
+    skill.setAttribute('aria-pressed', 'true');
+    document.querySelectorAll('.skill-token').forEach(token => {
+      if (token !== skill) token.setAttribute('aria-pressed', 'false');
+    });
+    return;
+  }
   const b = e.target.closest('.chead');
   if (!b) return;
   const c = b.parentElement, open = c.classList.toggle('open');
@@ -268,7 +343,10 @@ $('code').addEventListener('click', e => {
 });
 
 // live clock for activity.monitor
-function tick() { const t = $('mtime'); if (t) t.textContent = new Date().toLocaleTimeString([], { hour12: false }); }
+function tick() {
+  const t = $('mtime');
+  if (t) t.textContent = new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'medium' });
+}
 setInterval(tick, 1000);
 
 // boot animation: once per session
