@@ -34,40 +34,36 @@ const journey = [
 ];
 // Activity monitor: [label, value, show blinking dot?]
 const activity = [
-  ['Currently Learning', 'MySQL'],
-  ['Exploring', 'Data Analytics'],
-  ['Practicing', 'SQL'],
-  ['Academic Focus', 'Computer Engineering'],
-  ['Specialization', 'Honours in Data Science'],
-  ['Availability', 'Open to Internships', true]
+  ['Primary Focus', 'Java Full Stack Development'],
+  ['Backend', 'Java, Spring Boot and REST APIs'],
+  ['Database', 'MySQL and JDBC'],
+  ['Frontend', 'React, JavaScript, HTML and CSS'],
+  ['Tools', 'Git, GitHub and Maven'],
+  ['Availability', 'Open to Java Developer Internships', true]
 ];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // Decorative portfolio commit identifier; not a real Git commit hash.
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, '0').slice(0, 7); };
 
 const skillDetails = {
-  'Java': 'Programming language used for object-oriented application development.',
+  'Java': 'Core programming language for object-oriented backend and application development.',
   'Spring Boot': 'Java framework used to build backend applications and REST APIs.',
-  'Spring Security': 'Framework for authentication and authorization in Java applications.',
-  'JDBC': 'Java API used to connect applications with relational databases.',
+  'Spring Security': 'Framework used to handle authentication and authorization in Java applications.',
+  'JDBC': 'Java API used to connect backend applications with relational databases.',
   'HTML': 'Markup language used to structure web pages.',
-  'CSS': 'Stylesheet language used to style and lay out web pages.',
-  'JavaScript': 'Programming language used to add interactions to web pages.',
-  'React': 'JavaScript library for building component-based user interfaces.',
-  'MySQL': 'Relational database management system used to store and query data.',
-  'SQL Server': 'Microsoft relational database management system.',
-  'Power BI': 'Business intelligence tool used to transform data and build reports.',
-  'Excel': 'Spreadsheet tool used for organizing, analyzing and presenting data.',
-  'Git': 'Version control system used to track changes in code.',
-  'GitHub': 'Platform for hosting Git repositories and collaborating on code.',
+  'CSS': 'Stylesheet language used to build responsive web layouts.',
+  'JavaScript': 'Programming language used to add client-side interactions.',
+  'React': 'JavaScript library used to build component-based user interfaces.',
+  'MySQL': 'Relational database used to store, manage and query application data.',
+  'Git': 'Version control system used to track code changes.',
+  'GitHub': 'Platform used to host repositories and collaborate on software.',
   'Maven': 'Build automation and dependency management tool for Java projects.',
   'VS Code': 'Code editor used for development.'
 };
 const skillGroups = {
   backend: ['Java', 'Spring Boot', 'Spring Security', 'JDBC'],
   frontend: ['HTML', 'CSS', 'JavaScript', 'React'],
-  database: ['MySQL', 'SQL Server'],
-  analytics: ['Power BI', 'Excel'],
+  database: ['MySQL'],
   tools: ['Git', 'GitHub', 'Maven', 'VS Code']
 };
 function skillsHTML() {
@@ -111,28 +107,18 @@ function monitorHTML() {
     activity.map(([k, v, d], i) => `<div class="mrow m-${categories[i] || 'default'}"><u>${esc(k)}</u><span class="mlead"></span>${d ? '<span class="dot"></span>' : ''}<em>${esc(v)}</em></div>`).join('') +
     '<div class="mfoot">last refreshed <span id="mtime"></span></div></div>';
 }
-function aboutHTML() {
-  const rows = [
-    ['name', 'Nidhi Nikam'],
-    ['education', 'Third-year B.E. Computer Engineering student at Smt. Indira Gandhi College of Engineering, Ghansoli.'],
-    ['interests', 'Database management, SQL, data analytics and business intelligence.'],
-    ['currently_learning', 'MySQL and SQL query practice.'],
-    ['also_exploring', 'Power BI, Tableau and practical data analysis.'],
-    ['background', 'Experience with Java full-stack development and web technologies.'],
-    ['seeking', 'Database and data analytics internship opportunities.']
-  ];
-  return `<div class="md-file"><div class="md-path"># about.md</div><h2>Hi, I’m Nidhi.</h2><p>Computer Engineering student interested in working with data, databases and useful software.</p><h3>Profile</h3><div class="md-code">{<br>${rows.map(([k,v]) => `<span class="md-key">  "${esc(k)}"</span>: <span class="md-value">"${esc(v)}"</span>`).join(',<br>')}<br>}</div><p class="md-note">I enjoy learning by building, experimenting and solving practical problems.</p></div>`;
-}
 const faqItems = [
   ['What are you studying?', 'I am pursuing B.E. in Computer Engineering at Smt. Indira Gandhi College of Engineering, Ghansoli.'],
-  ['What technologies are you learning now?', 'I am focusing on SQL and MySQL, while exploring data analytics tools such as Power BI and Tableau.'],
-  ['What internship roles interest you?', 'Database, SQL and data analytics internship roles.'],
-  ['What is your technical background?', 'I have worked with Java full-stack technologies and web development, and I am currently strengthening my database and analytics skills.'],
-  ['What are your career interests?', 'I am interested in database systems, data analytics and business intelligence.'],
+  ['What developer role are you targeting?', 'Java Full Stack Developer internships, with strong interest in backend development.'],
+  ['Which Java technologies are you working with?', 'Java, Spring Boot, Spring Security, JDBC and Maven.'],
+  ['What frontend technologies do you know?', 'HTML, CSS, JavaScript and React.'],
+  ['Which database do you use?', 'MySQL for relational database practice and application data storage.'],
+  ['What kind of applications interest you?', 'Full-stack applications with Java backends, REST APIs, database integration and responsive frontend interfaces.'],
   ['How can I contact you?', 'Use contact.sh to find my email, LinkedIn and GitHub links.']
 ];
+
 function faqHTML() {
-  return `<div class="faq-file"><div class="md-path"># FAQ.md</div><h2>Frequently Asked Questions</h2><p class="faq-intro">Quick answers for recruiters and collaborators.</p>${faqItems.map(([q,a],i)=>`<section class="faq-item"><button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-${i}"><span>${esc(q)}</span><span class="faq-chevron">+</span></button><div class="faq-answer" id="faq-${i}" hidden><p>${esc(a)}</p></div></section>`).join('')}</div>`;
+  return `<div class="faq-file"><div class="md-path"># FAQ.md</div><div class="faq-heading"><div><span class="faq-kicker">RECRUITER QUICK READ</span><h2>Frequently Asked Questions</h2><p class="faq-intro">A few things you may want to know.</p></div><span class="faq-count">${String(faqItems.length).padStart(2, '0')} ANSWERS</span></div><div class="faq-grid">${faqItems.map(([q,a],i)=>`<article class="faq-card"><div class="faq-card-top"><span class="faq-index">${String(i+1).padStart(2, '0')}</span><span class="faq-tag">${i===6?'CONTACT':'PROFILE'}</span></div><h3>${esc(q)}</h3><p>${esc(a)}</p></article>`).join('')}</div></div>`;
 }
 function notFoundHTML(filename='unknown.file') {
   return `<div class="not-found"><div class="nf-code">404</div><h2>File not found</h2><p><code>${esc(filename)}</code> does not exist in this workspace.</p><p>Perhaps this file hasn’t been created yet. Choose another file from Explorer.</p></div>`;
@@ -141,14 +127,12 @@ function notFoundHTML(filename='unknown.file') {
 let booting = false, skipBoot = () => {};
 
 const files = {
-  'about.md': { cmd: 'cat about.md', html: aboutHTML, n: 8 },
-  'FAQ.md': { cmd: 'cat FAQ.md', html: faqHTML, n: faqItems.length },
   'Nidhi.java': { cmd: 'java Nidhi', out: 'Hello, recruiter!', lines: [
     '<b>public class</b> <u>Nidhi</u> {',
     '    String role = <em>"Java Full Stack Developer"</em>;',
     '    String college = <em>"Smt. Indira Gandhi College of Engineering (SIGCE), Ghansoli, Navi Mumbai"</em>;',
-    '    String degree = <em>"B.E. Computer Engineering, Honours in Data Science"</em>;',
-    '    String year = <em>"Third year, Sem 6"</em>;',
+    '    String degree = <em>"B.E. Computer Engineering"</em>;',
+    '    String focus = <em>"Backend development and full-stack applications"</em>;',
     '    String[] hobbies = {<em>"dance"</em>, <em>"reading"</em>, <em>"photography"</em>};',
     '',
     '    <b>boolean</b> openToInternship() {',
@@ -163,7 +147,7 @@ const files = {
     '<b>class</b> <u>SkillSwapCampusConnect</u> {',
     '    auth     = <em>"Spring Security + JWT"</em>;',
     '    backend  = <em>"Spring Boot, REST APIs, layered"</em>;',
-    '    database = <em>"MySQL, JDBC"</em>;',
+    '    database = <em>"MySQL + JDBC"</em>;',
     '    features = [<em>"profiles"</em>, <em>"discovery"</em>, <em>"swap requests"</em>];',
     '}'] },
   'journey.log': { cmd: 'git log --graph journey', html: gitHTML, n: journey.length },
@@ -175,7 +159,8 @@ const files = {
   'contact.sh': { cmd: './contact.sh', run: 'links', lines: [
     '<s>#!/bin/bash</s>',
     '<b>echo</b> <em>"Open to internships. Say hi."</em>',
-    '<s># press Run</s>'] }
+    '<s># press Run</s>'] },
+  'FAQ.md': { cmd: 'cat FAQ.md', html: faqHTML, n: faqItems.length }
 };
 const EMAIL = 'nidhinikam1904@gmail.com';
 const links = [
@@ -302,16 +287,6 @@ function openFile(name) {
   if (!openTabs.includes(name)) openTabs.push(name);
   renderFile(name);
 }
-$('code').addEventListener('click', e => {
-  const q = e.target.closest('.faq-question');
-  if (!q) return;
-  const answer = document.getElementById(q.getAttribute('aria-controls'));
-  const opening = q.getAttribute('aria-expanded') !== 'true';
-  q.setAttribute('aria-expanded', String(opening));
-  answer.hidden = !opening;
-  q.querySelector('.faq-chevron').textContent = opening ? '−' : '+';
-});
-
 $('tablist').addEventListener('click', e => {
   const close = e.target.closest('[data-close]');
   if (close) {
@@ -378,7 +353,7 @@ setTheme(theme);
 // typeable terminal
 const helpText = () => Object.keys(commands).join(', ') + ', git log, git log --oneline, cat skills.json, theme, clear, hire (Ctrl+K: command palette)';
 const commands = {
-  about: 'about.md', faq: 'FAQ.md', projects: 'Projects.java', skills: 'skills.json',
+  faq: 'FAQ.md', projects: 'Projects.java', skills: 'skills.json',
   journey: 'journey.log', activity: 'activity.monitor', contact: 'contact.sh', gallery: 'gallery/', resume: 'resume.pdf'
 };
 $('form').onsubmit = e => {
@@ -526,7 +501,6 @@ function startBoot(done) {
 
 // command palette (Ctrl/Cmd + K)
 const cmds = [
-  ['Open About', () => openFile('about.md')],
   ['Open FAQ', () => openFile('FAQ.md')],
   ['Open Profile', () => openFile('Nidhi.java')],
   ['Open Journey', () => openFile('journey.log')],
