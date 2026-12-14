@@ -284,6 +284,30 @@ function renderTabs() {
       `<button class="tab-close" type="button" aria-label="Close ${esc(name)}" data-close="${esc(name)}">×</button></div>`;
   }).join('');
 }
+function fileLanguage(name) {
+  const lower = name.toLowerCase();
+  if (/\.(html?)$/.test(lower)) return 'HTML';
+  if (lower.endsWith('.css')) return 'CSS';
+  if (/\.(jsx|tsx)$/.test(lower)) return 'React JSX';
+  if (/\.(js|mjs|cjs)$/.test(lower)) return 'JavaScript';
+  if (/\.(ts|mts|cts)$/.test(lower)) return 'TypeScript';
+  if (lower.endsWith('.py')) return 'Python';
+  if (lower.endsWith('.java')) return 'Java';
+  if (lower.endsWith('.json')) return 'JSON';
+  if (lower.endsWith('.sh')) return 'Shell Script';
+  if (/\.(md|markdown)$/.test(lower)) return 'Markdown';
+  if (/\.(log|monitor)$/.test(lower)) return 'Log';
+  if (lower.endsWith('.pdf')) return 'PDF';
+  return 'Plain Text';
+}
+function updateStatusBar(name) {
+  const language = fileLanguage(name);
+  $('statusLanguage').textContent = language;
+  $('statusLanguage').title = `Selected file type: ${language}`;
+  const encoding = document.characterSet.toUpperCase();
+  $('statusEncoding').textContent = encoding;
+  $('statusEncoding').title = `Portfolio document encoding: ${encoding}`;
+}
 function renderFile(name) {
   const f = files[name];
   if (!f) return;
@@ -291,6 +315,7 @@ function renderFile(name) {
   clearTimeout(timer);
   document.body.classList.remove('instant');
   activeFile = name;
+  updateStatusBar(name);
   renderTabs();
   document.querySelectorAll('#files button').forEach(b => {
     const active = b.dataset.file === name;
@@ -384,7 +409,7 @@ function setExplorerWidth(value) {
   explorerHandle.setAttribute('aria-valuenow', Math.round(explorerWidth));
 }
 function terminalBounds() {
-  const reserved = document.querySelector('.tab').offsetHeight + 136;
+  const reserved = document.querySelector('.tab').offsetHeight + $('statusBar').offsetHeight + 136;
   return { min: 110, max: Math.max(110, Math.min(420, editorPanel.clientHeight - reserved)) };
 }
 function setTerminalHeight(value) {
@@ -465,6 +490,12 @@ $('workProfileActions').addEventListener('click', e => {
   const button = e.target.closest('[data-open-file]');
   if (button) openFile(button.dataset.openFile);
 });
+$('statusBranch').addEventListener('click', () => $('branchDialog').showModal());
+$('branchClose').onclick = () => $('branchDialog').close();
+$('branchDialog').addEventListener('click', e => {
+  if (e.target === $('branchDialog')) $('branchDialog').close();
+});
+$('statusAvailability').addEventListener('click', () => openFile('contact.sh'));
 // gallery: put gallery1.jpg ... gallery8.jpg next to index.html
 function gallery() {
   const box = add('div', 'shots gallery');

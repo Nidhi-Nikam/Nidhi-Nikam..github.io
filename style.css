@@ -381,3 +381,34 @@ body.resizing-rows,body.resizing-rows *{cursor:row-resize!important;user-select:
   .term.collapsed{height:auto;flex-basis:auto}
   .term.collapsed #term{display:none}
 }
+
+/* Compact VS Code-style workspace status bar */
+footer.status-bar{display:flex;align-items:stretch;justify-content:space-between;gap:8px;height:24px;min-height:24px;flex:none;padding:0 8px;font-size:12px;line-height:1}
+.status-group{display:flex;align-items:stretch;min-width:0}
+.status-right{margin-left:auto}
+.status-item{display:inline-flex;align-items:center;gap:5px;min-width:0;padding:0 7px;border:0;background:transparent;color:inherit;font:inherit;white-space:nowrap}
+button.status-item{cursor:pointer}
+button.status-item:hover{background:rgba(255,255,255,.16)}
+.status-item svg{display:block;width:14px;height:14px;flex:none}
+.status-availability{padding-right:5px}
+.availability-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#c3e88d}
+.status-short{display:none}
+.branch-dialog{width:min(440px,calc(100vw - 32px));max-width:none;padding:16px;background:var(--bgc);color:inherit;border:1px solid var(--bd);border-radius:6px;cursor:auto}
+.branch-dialog>div{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.branch-dialog p{margin-top:12px;line-height:1.6;overflow-wrap:anywhere}
+.branch-dialog code{color:var(--ac)}
+.branch-dialog button{width:36px;height:36px;border:1px solid var(--bd);border-radius:4px;background:transparent;color:inherit;font:inherit;font-size:18px;cursor:pointer}
+.branch-dialog button:hover{background:var(--sel)}
+.branch-dialog::backdrop{background:rgba(0,0,0,.68)}
+
+@media(max-width:800px){
+  footer.status-bar{padding:0 5px}
+  .status-item{padding:0 6px}
+  .status-availability{padding-right:2px}
+}
+
+@media(max-width:480px){
+  .status-language,.status-encoding,.status-full{display:none}
+  .status-short{display:inline}
+  .status-item{gap:4px}
+}

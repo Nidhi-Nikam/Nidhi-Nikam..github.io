@@ -26,10 +26,30 @@
     </div>
     <div id="terminalResize" class="resize-handle horizontal" role="separator" aria-label="Resize terminal" aria-orientation="horizontal" aria-valuemin="110" aria-valuemax="420" aria-valuenow="170" tabindex="0"></div>
     <div class="term"><p>TERMINAL</p><button id="terminalToggle" class="mobile-panel-toggle" type="button" aria-expanded="true" aria-controls="term">TERMINAL <span aria-hidden="true">⌄</span></button><div id="term" aria-live="polite"></div><form id="form"><label for="in">$</label><input id="in" autocomplete="off" autocapitalize="off" placeholder="type help"></form></div>
+    <footer id="statusBar" class="status-bar" aria-label="Workspace status">
+      <div class="status-group status-left">
+        <button id="statusBranch" class="status-item" type="button" title="Portfolio workspace branch label" aria-haspopup="dialog">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="3" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="4" cy="13" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 5v6M4 7c0-2 2-2 4-2h2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>main</span>
+        </button>
+      </div>
+      <div class="status-group status-right">
+        <span id="statusLanguage" class="status-item status-language" title="Selected file language">Java</span>
+        <span id="statusEncoding" class="status-item status-encoding" title="Portfolio document encoding">UTF-8</span>
+        <button id="statusAvailability" class="status-item status-availability" type="button" aria-label="Portfolio status: Available for Internships">
+          <span class="availability-dot" aria-hidden="true"></span>
+          <span class="status-full">Available for Internships</span>
+          <span class="status-short" aria-hidden="true">Available</span>
+        </button>
+      </div>
+    </footer>
   </main>
 </div>
-<footer>main ✓ &nbsp; Java Full Stack &nbsp; UTF-8</footer>
 <dialog id="box"><img id="big" alt=""></dialog>
+<dialog id="branchDialog" class="branch-dialog" aria-labelledby="branchDialogTitle">
+  <div><strong id="branchDialogTitle">Portfolio branch</strong><button id="branchClose" type="button" aria-label="Close branch information">×</button></div>
+  <p><code>main</code> is the portfolio's displayed workspace branch label. This site is not connected to Git, so live branch synchronization is unavailable.</p>
+</dialog>
 <dialog id="proofDialog" class="proof-dialog" aria-labelledby="proofTitle">
   <div class="proof-toolbar"><strong id="proofTitle">Certificate proof</strong><div><a id="proofDownload" href="#" download>Download</a><button id="proofClose" type="button" aria-label="Close proof">×</button></div></div>
   <iframe id="proofFrame" title="Certificate PDF preview" hidden></iframe>
