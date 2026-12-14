@@ -236,16 +236,43 @@ editorScroll.addEventListener('scroll', () => {
   if (activeFile) scrollPositions[activeFile] = editorScroll.scrollTop;
 }, { passive: true });
 
+const fileIcons = {
+  html: '<svg viewBox="0 0 24 24"><path fill="#e44d26" d="M4 2h16l-1.5 17L12 22l-6.5-3z"/><path fill="#f16529" d="M12 20.1l5.2-1.4 1.2-14.8H12z"/><path fill="#fff" d="M7.4 6h9.2l-.2 2H9.6l.2 2h6.4l-.6 5.3-3.6 1-3.6-1-.2-2h2l.1.6 1.7.5 1.7-.5.2-2H8.2z"/></svg>',
+  css: '<svg viewBox="0 0 24 24"><path fill="#663399" d="M4 2h16l-1.5 17L12 22l-6.5-3z"/><path fill="#fff" d="M7.3 6h9.4l-.2 2H9.6l.2 2h6.3l-.6 5.3-3.5 1-3.6-1-.2-2h2l.1.6 1.7.5 1.7-.5.2-2H8.1z"/></svg>',
+  javascript: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="1" fill="#f7df1e"/><text x="5" y="17" fill="#222" font-size="9" font-weight="700" font-family="Arial,sans-serif">JS</text></svg>',
+  react: '<svg viewBox="0 0 24 24" fill="none" stroke="#61dafb" stroke-width="1.25"><ellipse cx="12" cy="12" rx="10" ry="3.8"/><ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.7" fill="#61dafb" stroke="none"/></svg>',
+  typescript: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="1" fill="#3178c6"/><text x="5" y="17" fill="#fff" font-size="9" font-weight="700" font-family="Arial,sans-serif">TS</text></svg>',
+  python: '<svg viewBox="0 0 24 24"><path fill="#3776ab" d="M11.8 2C7 2 7.3 4.1 7.3 4.1v3h4.6v1H5.5S2 7.7 2 12.5s3.1 4.6 3.1 4.6h1.8v-2.5s-.1-3.1 3-3.1h5s2.8 0 2.8-2.8V4.5S18.1 2 11.8 2zm-2.5 2a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/><path fill="#ffd343" d="M12.2 22c4.8 0 4.5-2.1 4.5-2.1v-3h-4.6v-1h6.4s3.5.4 3.5-4.4-3.1-4.6-3.1-4.6h-1.8v2.5s.1 3.1-3 3.1h-5s-2.8 0-2.8 2.8v4.2S5.9 22 12.2 22zm2.5-2a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z"/></svg>',
+  java: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M8 9c-2 2 3 2 1 4M12 7c-3 3 4 3 1 6M16 9c-2 2 3 2 1 4" stroke="#f89820" stroke-width="1.5"/><path d="M5 15h14l-1.5 4H7zM8 21h9M6 17h12" stroke="#5382a1" stroke-width="1.5"/></svg>',
+  json: '<svg viewBox="0 0 24 24"><text x="2" y="18" fill="#e5c07b" font-size="17" font-weight="700" font-family="Consolas,monospace">{ }</text></svg>',
+  markdown: '<svg viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="2" fill="#519aba"/><path d="M5 16V9l3 3 3-3v7M15 12l2 2 2-2M17 9v5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  image: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2" fill="#30343b" stroke="#9da5b4" stroke-width="1.4"/><circle cx="8" cy="9" r="2" fill="#e5c07b"/><path d="m3 18 6-6 3.5 3 3-4L21 17v3H3z" fill="#4ec9b0"/></svg>',
+  pdf: '<svg viewBox="0 0 24 24"><path fill="#e06c75" d="M5 2h9l5 5v15H5z"/><path fill="#f2a0a5" d="M14 2v5h5"/><text x="6" y="16" fill="#fff" font-size="5.5" font-weight="700" font-family="Arial,sans-serif">PDF</text></svg>',
+  folder: '<svg viewBox="0 0 24 24"><path fill="#dcb67a" d="M2 5a2 2 0 0 1 2-2h6l2 2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path fill="#f0c674" d="M2 8h20l-2 10H4z"/></svg>',
+  shell: '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" fill="#252526" stroke="#75be75" stroke-width="1.5"/><path d="m6 9 3 3-3 3m6 0h5" fill="none" stroke="#75be75" stroke-width="1.6"/></svg>',
+  log: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="#4ec9b0" stroke-width="2"/></svg>',
+  monitor: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="15" rx="2" fill="#252526" stroke="#4ec9b0" stroke-width="1.5"/><path d="M9 22h6m-3-4v4" stroke="#4ec9b0" stroke-width="1.5"/><circle cx="18" cy="7" r="1.5" fill="#4ec9b0"/></svg>',
+  default: '<svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5z" fill="#9da5b4"/><path d="M14 2v5h5M8 12h8M8 16h8" fill="none" stroke="#252526" stroke-width="1.4"/></svg>'
+};
 function fileGlyph(name) {
-  if (name.endsWith('.md')) return ['M↓', 'markdown'];
-  if (name.endsWith('.java')) return ['J', 'java'];
-  if (name.endsWith('.json')) return ['{}', 'json'];
-  if (name.endsWith('.log')) return ['≡', 'log'];
-  if (name.endsWith('.monitor')) return ['◉', 'monitor'];
-  if (name.endsWith('.sh')) return ['$ ', 'shell'];
-  if (name.endsWith('.pdf')) return ['PDF', 'pdf'];
-  if (name.endsWith('/')) return ['▸', 'folder'];
-  return ['•', 'default'];
+  const lower = name.toLowerCase();
+  let type = 'default';
+  if (lower.endsWith('/')) type = 'folder';
+  else if (/\.html?$/.test(lower)) type = 'html';
+  else if (lower.endsWith('.css')) type = 'css';
+  else if (/\.(jsx|tsx)$/.test(lower)) type = 'react';
+  else if (/\.(js|mjs|cjs)$/.test(lower)) type = 'javascript';
+  else if (lower.endsWith('.ts')) type = 'typescript';
+  else if (lower.endsWith('.py')) type = 'python';
+  else if (lower.endsWith('.java')) type = 'java';
+  else if (lower.endsWith('.json')) type = 'json';
+  else if (/\.(md|markdown)$/.test(lower)) type = 'markdown';
+  else if (/\.(png|jpe?g|gif|webp|svg|ico)$/.test(lower)) type = 'image';
+  else if (lower.endsWith('.pdf')) type = 'pdf';
+  else if (lower.endsWith('.sh')) type = 'shell';
+  else if (lower.endsWith('.log')) type = 'log';
+  else if (lower.endsWith('.monitor')) type = 'monitor';
+  return [fileIcons[type], type];
 }
 function renderTabs() {
   $('tablist').innerHTML = openTabs.map(name => {
@@ -253,7 +280,7 @@ function renderTabs() {
     const active = name === activeFile;
     return `<div class="editor-tab ${active ? 'active' : ''}" role="presentation">` +
       `<button class="tab-open" type="button" role="tab" aria-selected="${active}" data-file="${esc(name)}">` +
-      `<span class="file-glyph ${type}">${glyph}</span><span class="tab-name">${esc(name)}</span></button>` +
+      `<span class="file-glyph ${type}" aria-hidden="true">${glyph}</span><span class="tab-name">${esc(name)}</span></button>` +
       `<button class="tab-close" type="button" aria-label="Close ${esc(name)}" data-close="${esc(name)}">×</button></div>`;
   }).join('');
 }
@@ -324,11 +351,116 @@ $('tablist').addEventListener('click', e => {
 
 Object.keys(files).forEach(name => {
   const b = add('button', '', $('files'));
-  b.textContent = sectionLabels[name] || name;
+  const [glyph, type] = fileGlyph(name);
+  b.innerHTML = `<span class="file-glyph ${type}" aria-hidden="true">${glyph}</span><span class="explorer-label">${esc(sectionLabels[name] || name)}</span>`;
   b.dataset.file = name;
   b.title = `${sectionLabels[name] || name} — ${name}`;
   b.onclick = () => openFile(name);
 });
+
+const appLayout = document.querySelector('.app');
+const explorer = document.querySelector('.app nav');
+const editorPanel = document.querySelector('.app main');
+const explorerHandle = $('explorerResize');
+const terminalHandle = $('terminalResize');
+const terminalPanel = document.querySelector('.term');
+const mobilePanels = matchMedia('(max-width: 800px)');
+let explorerWidth = window.innerWidth > 1024 ? 230 : 205;
+let terminalHeight = 170;
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+function explorerBounds() {
+  return { min: 180, max: Math.max(180, Math.min(360, appLayout.clientWidth - 326)) };
+}
+function setExplorerWidth(value) {
+  const bounds = explorerBounds();
+  explorerWidth = clamp(value, bounds.min, bounds.max);
+  explorer.style.width = explorerWidth + 'px';
+  explorer.style.flexBasis = explorerWidth + 'px';
+  explorerHandle.setAttribute('aria-valuemin', bounds.min);
+  explorerHandle.setAttribute('aria-valuemax', bounds.max);
+  explorerHandle.setAttribute('aria-valuenow', Math.round(explorerWidth));
+}
+function terminalBounds() {
+  const reserved = document.querySelector('.tab').offsetHeight + 136;
+  return { min: 110, max: Math.max(110, Math.min(420, editorPanel.clientHeight - reserved)) };
+}
+function setTerminalHeight(value) {
+  const bounds = terminalBounds();
+  terminalHeight = clamp(value, bounds.min, bounds.max);
+  editorPanel.style.setProperty('--terminal-height', terminalHeight + 'px');
+  terminalHandle.setAttribute('aria-valuemin', bounds.min);
+  terminalHandle.setAttribute('aria-valuemax', bounds.max);
+  terminalHandle.setAttribute('aria-valuenow', Math.round(terminalHeight));
+}
+function syncPanelLayout() {
+  if (mobilePanels.matches) {
+    explorer.style.removeProperty('width');
+    explorer.style.removeProperty('flex-basis');
+  } else {
+    explorer.classList.remove('collapsed');
+    terminalPanel.classList.remove('collapsed');
+    $('explorerToggle').setAttribute('aria-expanded', 'true');
+    $('terminalToggle').setAttribute('aria-expanded', 'true');
+    setExplorerWidth(explorerWidth);
+    setTerminalHeight(terminalHeight);
+  }
+}
+function bindResize(handle, axis, readValue, applyValue, getBounds) {
+  let drag = null;
+  const position = event => axis === 'x' ? event.clientX : event.clientY;
+  function finish(event) {
+    if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+    if (handle.hasPointerCapture(drag.pointerId)) handle.releasePointerCapture(drag.pointerId);
+    drag = null;
+    document.body.classList.remove(axis === 'x' ? 'resizing-columns' : 'resizing-rows');
+  }
+  handle.addEventListener('pointerdown', event => {
+    if (mobilePanels.matches || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    event.preventDefault();
+    drag = { pointerId: event.pointerId, start: position(event), value: readValue() };
+    handle.setPointerCapture(event.pointerId);
+    document.body.classList.add(axis === 'x' ? 'resizing-columns' : 'resizing-rows');
+  });
+  handle.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const delta = position(event) - drag.start;
+    applyValue(drag.value + (axis === 'x' ? delta : -delta));
+  });
+  handle.addEventListener('pointerup', finish);
+  handle.addEventListener('pointercancel', finish);
+  handle.addEventListener('keydown', event => {
+    const bounds = getBounds();
+    const increase = axis === 'x' ? event.key === 'ArrowRight' : event.key === 'ArrowDown';
+    const decrease = axis === 'x' ? event.key === 'ArrowLeft' : event.key === 'ArrowUp';
+    if (increase || decrease || event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      const step = event.shiftKey ? 40 : 16;
+      const value = event.key === 'Home' ? bounds.min
+        : event.key === 'End' ? bounds.max
+          : readValue() + (increase ? step : -step);
+      applyValue(value);
+    }
+  });
+}
+bindResize(explorerHandle, 'x', () => explorerWidth, setExplorerWidth, explorerBounds);
+bindResize(terminalHandle, 'y', () => terminalHeight, setTerminalHeight, terminalBounds);
+$('explorerToggle').addEventListener('click', () => {
+  if (!mobilePanels.matches) return;
+  const expanded = $('explorerToggle').getAttribute('aria-expanded') !== 'true';
+  explorer.classList.toggle('collapsed', !expanded);
+  $('explorerToggle').setAttribute('aria-expanded', String(expanded));
+});
+$('terminalToggle').addEventListener('click', () => {
+  if (!mobilePanels.matches) return;
+  const expanded = $('terminalToggle').getAttribute('aria-expanded') !== 'true';
+  terminalPanel.classList.toggle('collapsed', !expanded);
+  $('terminalToggle').setAttribute('aria-expanded', String(expanded));
+});
+window.addEventListener('resize', syncPanelLayout);
+syncPanelLayout();
 $('workProfileActions').addEventListener('click', e => {
   const button = e.target.closest('[data-open-file]');
   if (button) openFile(button.dataset.openFile);

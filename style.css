@@ -350,3 +350,34 @@ aside h1,aside p{flex:none}
   .profile-cta{flex:1 1 120px}
 }
 .shots:not(.gallery) img{height:auto}
+
+/* VS Code-style Explorer icons and resizable editor panels */
+.app>nav{width:var(--explorer-width,205px);flex:0 0 var(--explorer-width,205px);min-width:0}
+@media(min-width:1025px){.app>nav{--explorer-width:230px}}
+.app>main{min-height:0}
+#files button{display:flex;align-items:center;gap:8px;padding:5px 12px;text-align:left;line-height:1.45}
+.explorer-label{min-width:0;overflow-wrap:anywhere}
+.file-glyph{display:inline-flex;width:20px;height:20px;flex:none;align-items:center;justify-content:center}
+.file-glyph svg{display:block;width:20px;height:20px}
+.resize-handle{position:relative;z-index:2;flex:none;background:transparent;touch-action:none;user-select:none}
+.resize-handle::after{position:absolute;content:"";background:var(--bd,#454545);transition:background .15s,box-shadow .15s}
+.resize-handle:hover::after,.resize-handle:focus-visible::after{background:#007acc;box-shadow:0 0 0 1px #007acc}
+.resize-handle.vertical{width:6px;flex-basis:6px;cursor:col-resize}
+.resize-handle.vertical::after{top:0;bottom:0;left:2px;width:1px}
+.resize-handle.horizontal{height:6px;flex-basis:6px;cursor:row-resize}
+.resize-handle.horizontal::after{right:0;left:0;top:2px;height:1px}
+.mobile-panel-toggle{display:none}
+.term{height:var(--terminal-height,170px);min-height:110px;flex:0 0 var(--terminal-height,170px)}
+body.resizing-columns,body.resizing-columns *{cursor:col-resize!important;user-select:none!important}
+body.resizing-rows,body.resizing-rows *{cursor:row-resize!important;user-select:none!important}
+
+@media(max-width:800px){
+  .app>nav{width:100%;flex:0 0 auto}
+  .resize-handle{display:none}
+  .mobile-panel-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:5px 12px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .app nav>p,.term>p{display:none}
+  .app nav.collapsed #files{display:none}
+  .term{height:160px;min-height:0;flex:0 0 160px}
+  .term.collapsed{height:auto;flex-basis:auto}
+  .term.collapsed #term{display:none}
+}
