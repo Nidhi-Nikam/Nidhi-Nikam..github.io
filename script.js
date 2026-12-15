@@ -297,6 +297,19 @@ function scrollToMobileSection(section) {
   }, 700);
 }
 
+function mobileSectionFromLocation() {
+  const hashSection = window.location.hash.match(/^#section=([a-z]+)$/);
+  const section = hashSection ? hashSection[1] : 'home';
+  return mobileSectionNav.querySelector(`[data-mobile-section="${section}"]`) ? section : 'home';
+}
+
+function restoreMobileSectionFromHistory() {
+  const section = mobileSectionFromLocation();
+  const button = mobileSectionNav.querySelector(`[data-mobile-section="${section}"]`);
+  openFile(button.dataset.file, section, false);
+  scrollToMobileSection(section);
+}
+
 mobileSectionNav.addEventListener('click', event => {
   const button = event.target.closest('[data-mobile-section]');
   if (!button) return;
@@ -305,8 +318,57 @@ mobileSectionNav.addEventListener('click', event => {
   scrollToMobileSection(section);
 });
 
+window.addEventListener('popstate', restoreMobileSectionFromHistory);
 window.addEventListener('scroll', updateMobileSectionFromScroll, { passive: true });
 editorScroll.addEventListener('scroll', updateMobileSectionFromScroll, { passive: true });
+
+const swipeRegion = $('portfolioContent');
+const ignoredSwipeTargets = 'a,button,input,textarea,select,summary,img,[contenteditable="true"],[role="button"],[role="tab"],.term,.shots,.gallery,.faq-grid,.faq-card,.commit,.git,.mon,[data-swipe-ignore]';
+const swipeThreshold = 64;
+let swipeStart = null;
+
+function isIgnoredSwipeTarget(target) {
+  if (target.closest(ignoredSwipeTargets)) return true;
+  for (let element = target; element && element !== swipeRegion; element = element.parentElement) {
+    const overflowX = getComputedStyle(element).overflowX;
+    if (element.scrollWidth > element.clientWidth + 4 && (overflowX === 'auto' || overflowX === 'scroll')) return true;
+  }
+  return false;
+}
+
+swipeRegion.addEventListener('pointerdown', event => {
+  if (!mobileSectionViewport.matches || event.pointerType !== 'touch' || !event.isPrimary) {
+    swipeStart = null;
+    return;
+  }
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target || isIgnoredSwipeTarget(target)) {
+    swipeStart = null;
+    return;
+  }
+  swipeStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+}, { passive: true });
+
+swipeRegion.addEventListener('pointerup', event => {
+  if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
+  const start = swipeStart;
+  swipeStart = null;
+  const target = event.target instanceof Element ? event.target : null;
+  if (!mobileSectionViewport.matches || !target || isIgnoredSwipeTarget(target)) return;
+  const deltaX = event.clientX - start.x;
+  const deltaY = event.clientY - start.y;
+  if (Math.abs(deltaX) < swipeThreshold || Math.abs(deltaX) < Math.abs(deltaY) * 1.35) return;
+
+  const sections = [...mobileSectionNav.querySelectorAll('[data-mobile-section]')];
+  const currentIndex = sections.findIndex(button => button.dataset.mobileSection === activeMobileSection);
+  const nextIndex = currentIndex + (deltaX < 0 ? 1 : -1);
+  if (nextIndex < 0 || nextIndex >= sections.length) return;
+  const nextSection = sections[nextIndex];
+  openFile(nextSection.dataset.file, nextSection.dataset.mobileSection);
+  scrollToMobileSection(nextSection.dataset.mobileSection);
+}, { passive: true });
+
+swipeRegion.addEventListener('pointercancel', () => { swipeStart = null; }, { passive: true });
 
 editorScroll.addEventListener('scroll', () => {
   if (activeFile) scrollPositions[activeFile] = editorScroll.scrollTop;
@@ -427,10 +489,16 @@ function renderFile(name, mobileSection) {
     if (timer) { clearTimeout(timer); done(); }
   };
 }
-function openFile(name, mobileSection) {
+function openFile(name, mobileSection, recordHistory = true) {
   if (!files[name]) return;
   if (!openTabs.includes(name)) openTabs.push(name);
-  renderFile(name, mobileSection || (name === activeFile ? activeMobileSection : sectionKeyForFile(name)));
+  const section = mobileSection || (name === activeFile ? activeMobileSection : sectionKeyForFile(name));
+  if (recordHistory && mobileSectionViewport.matches && section !== activeMobileSection) {
+    const url = new URL(window.location.href);
+    url.hash = 'section=' + section;
+    window.history.pushState({ mobileSection: section }, '', url);
+  }
+  renderFile(name, section);
 }
 $('tablist').addEventListener('click', e => {
   const close = e.target.closest('[data-close]');
@@ -696,7 +764,12 @@ $('form').onsubmit = e => {
 const hour = new Date().getHours();
 const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 files['Nidhi.java'].out = hello + ', recruiter! Type help below.';
-startBoot(() => openFile('Nidhi.java'));
+startBoot(() => {
+  const section = mobileSectionFromLocation();
+  const button = mobileSectionNav.querySelector(`[data-mobile-section="${section}"]`);
+  openFile(button.dataset.file, section, false);
+  if (section !== 'home') scrollToMobileSection(section);
+});
 
 // zoom only the code: buttons, or Ctrl + scroll over the editor
 let size = 16;
