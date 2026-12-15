@@ -230,8 +230,84 @@ function run(type) {
 
 let openTabs = [];
 let activeFile = null;
+let activeMobileSection = 'home';
+let mobileNavScrollTarget = null;
+let mobileNavScrollTimer;
+const mobileSectionNav = $('mobileSectionNav');
+const mobileSectionViewport = matchMedia('(max-width: 767px)');
+const sectionScrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 const scrollPositions = Object.create(null);
 const editorScroll = document.querySelector('.work section');
+
+function sectionKeyForFile(name) {
+  const sections = {
+    'Nidhi.java': 'home',
+    'skills.json': 'skills',
+    'Projects.java': 'projects',
+    'journey.log': 'experience',
+    'activity.monitor': 'activity',
+    'gallery/': 'gallery',
+    'resume.pdf': 'resume',
+    'contact.sh': 'contact',
+    'FAQ.md': 'faq'
+  };
+  return sections[name] || 'home';
+}
+
+function setMobileSection(section, reveal = true) {
+  const selected = mobileSectionNav.querySelector(`[data-mobile-section="${section}"]`);
+  if (!selected) return;
+  const changed = activeMobileSection !== section;
+  activeMobileSection = section;
+  mobileSectionNav.querySelectorAll('[data-mobile-section]').forEach(button => {
+    if (button === selected) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  if (reveal && changed && mobileSectionViewport.matches) {
+    selected.scrollIntoView({ behavior: sectionScrollBehavior, block: 'nearest', inline: 'nearest' });
+  }
+}
+
+function updateMobileSectionFromScroll() {
+  if (!mobileSectionViewport.matches || !activeFile || mobileNavScrollTarget) return;
+  let section = sectionKeyForFile(activeFile);
+  const stickyOffset = document.querySelector('header').offsetHeight + mobileSectionNav.offsetHeight;
+  if (activeFile === 'Nidhi.java') {
+    section = window.scrollY > 8 ? 'about' : 'home';
+  } else if (activeFile === 'journey.log') {
+    const firstCertification = editorScroll.querySelector('.tag-certification');
+    if (firstCertification && firstCertification.getBoundingClientRect().top <= stickyOffset + window.innerHeight * .35) {
+      section = 'certifications';
+    }
+  }
+  setMobileSection(section);
+}
+
+function scrollToMobileSection(section) {
+  if (!mobileSectionViewport.matches) return;
+  let target = section === 'home' ? $('home') : editorScroll;
+  if (section === 'certifications') {
+    target = editorScroll.querySelector('.tag-certification') || editorScroll;
+  }
+  clearTimeout(mobileNavScrollTimer);
+  mobileNavScrollTarget = section;
+  target.scrollIntoView({ behavior: sectionScrollBehavior, block: 'start' });
+  mobileNavScrollTimer = setTimeout(() => {
+    mobileNavScrollTarget = null;
+  }, 700);
+}
+
+mobileSectionNav.addEventListener('click', event => {
+  const button = event.target.closest('[data-mobile-section]');
+  if (!button) return;
+  const section = button.dataset.mobileSection;
+  openFile(button.dataset.file, section);
+  scrollToMobileSection(section);
+});
+
+window.addEventListener('scroll', updateMobileSectionFromScroll, { passive: true });
+editorScroll.addEventListener('scroll', updateMobileSectionFromScroll, { passive: true });
+
 editorScroll.addEventListener('scroll', () => {
   if (activeFile) scrollPositions[activeFile] = editorScroll.scrollTop;
 }, { passive: true });
@@ -308,13 +384,14 @@ function updateStatusBar(name) {
   $('statusEncoding').textContent = encoding;
   $('statusEncoding').title = `Portfolio document encoding: ${encoding}`;
 }
-function renderFile(name) {
+function renderFile(name, mobileSection) {
   const f = files[name];
   if (!f) return;
   if (activeFile) scrollPositions[activeFile] = editorScroll.scrollTop;
   clearTimeout(timer);
   document.body.classList.remove('instant');
   activeFile = name;
+  setMobileSection(mobileSection || sectionKeyForFile(name));
   updateStatusBar(name);
   renderTabs();
   document.querySelectorAll('#files button').forEach(b => {
@@ -350,10 +427,10 @@ function renderFile(name) {
     if (timer) { clearTimeout(timer); done(); }
   };
 }
-function openFile(name) {
+function openFile(name, mobileSection) {
   if (!files[name]) return;
   if (!openTabs.includes(name)) openTabs.push(name);
-  renderFile(name);
+  renderFile(name, mobileSection || (name === activeFile ? activeMobileSection : sectionKeyForFile(name)));
 }
 $('tablist').addEventListener('click', e => {
   const close = e.target.closest('[data-close]');
@@ -364,14 +441,14 @@ $('tablist').addEventListener('click', e => {
     if (activeFile === name) {
       const next = openTabs[Math.min(index, openTabs.length - 1)] || 'Nidhi.java';
       if (!openTabs.includes(next)) openTabs.push(next);
-      renderFile(next);
+      openFile(next);
     } else {
       renderTabs();
     }
     return;
   }
   const tab = e.target.closest('[data-file]');
-  if (tab) renderFile(tab.dataset.file);
+  if (tab) openFile(tab.dataset.file);
 });
 
 Object.keys(files).forEach(name => {
@@ -380,10 +457,7 @@ Object.keys(files).forEach(name => {
   b.innerHTML = `<span class="file-glyph ${type}" aria-hidden="true">${glyph}</span><span class="explorer-label">${esc(sectionLabels[name] || name)}</span>`;
   b.dataset.file = name;
   b.title = `${sectionLabels[name] || name} — ${name}`;
-  b.onclick = () => {
-    openFile(name);
-    closeMobileDrawer(true);
-  };
+  b.onclick = () => openFile(name);
 });
 
 const appLayout = document.querySelector('.app');
@@ -393,28 +467,8 @@ const explorerHandle = $('explorerResize');
 const terminalHandle = $('terminalResize');
 const terminalPanel = document.querySelector('.term');
 const mobilePanels = matchMedia('(max-width: 1024px)');
-const mobileDrawer = matchMedia('(max-width: 767px)');
-const drawerBackdrop = $('drawerBackdrop');
 let explorerWidth = window.innerWidth > 1024 ? 230 : 205;
 let terminalHeight = 170;
-
-function closeMobileDrawer(returnFocus = false) {
-  explorer.classList.remove('drawer-open');
-  drawerBackdrop.hidden = true;
-  $('menuToggle').setAttribute('aria-expanded', 'false');
-  $('menuToggle').setAttribute('aria-label', 'Open navigation');
-  if (returnFocus && mobileDrawer.matches) $('menuToggle').focus();
-}
-
-function openMobileDrawer() {
-  if (!mobileDrawer.matches) return;
-  explorer.classList.add('drawer-open');
-  drawerBackdrop.hidden = false;
-  $('menuToggle').setAttribute('aria-expanded', 'true');
-  $('menuToggle').setAttribute('aria-label', 'Close navigation');
-  const firstItem = $('files').querySelector('button');
-  if (firstItem) firstItem.focus();
-}
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -455,7 +509,6 @@ function syncPanelLayout() {
     setExplorerWidth(explorerWidth);
     setTerminalHeight(terminalHeight);
   }
-  if (!mobileDrawer.matches) closeMobileDrawer();
 }
 function bindResize(handle, axis, readValue, applyValue, getBounds) {
   let drag = null;
@@ -508,11 +561,6 @@ $('terminalToggle').addEventListener('click', () => {
   terminalPanel.classList.toggle('collapsed', !expanded);
   $('terminalToggle').setAttribute('aria-expanded', String(expanded));
 });
-$('menuToggle').addEventListener('click', () => {
-  if (explorer.classList.contains('drawer-open')) closeMobileDrawer();
-  else openMobileDrawer();
-});
-drawerBackdrop.addEventListener('click', () => closeMobileDrawer(true));
 window.addEventListener('resize', syncPanelLayout);
 syncPanelLayout();
 $('workProfileActions').addEventListener('click', e => {
@@ -551,21 +599,52 @@ document.addEventListener('keydown', e => {
 });
 
 // themes
-const themes = ['Dark', 'Light', 'Dracula'];
-let theme = 0;
-try { theme = Number(localStorage.getItem('theme')) || 0; } catch {}
-function setTheme(i) {
-  theme = i % themes.length;
-  document.body.classList.remove('light', 'dracula');
-  document.body.classList.add(themes[theme].toLowerCase());
-  $('theme').textContent = 'Theme: ' + themes[theme];
-  $('mobileTheme').setAttribute('aria-label', 'Theme: ' + themes[theme]);
-  $('mobileTheme').title = 'Change theme (current: ' + themes[theme] + ')';
-  try { localStorage.setItem('theme', theme); } catch {}
+const themeModes = ['system', 'dark', 'light', 'dracula'];
+const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+let themeMode = document.documentElement.dataset.themeMode || 'system';
+
+function applyTheme() {
+  const resolvedTheme = themeMode === 'system' ? (systemTheme.matches ? 'dark' : 'light') : themeMode;
+  const themeName = resolvedTheme[0].toUpperCase() + resolvedTheme.slice(1);
+  document.body.classList.remove('light', 'dracula', 'dark');
+  document.body.classList.add(resolvedTheme);
+  document.documentElement.dataset.theme = resolvedTheme;
+  document.documentElement.dataset.themeMode = themeMode;
+  document.documentElement.style.colorScheme = resolvedTheme === 'light' ? 'light' : 'dark';
+  $('theme').textContent = 'Theme: ' + themeName;
+  $('theme').title = themeMode === 'system' ? 'Theme mode: System (' + themeName + ')' : 'Theme mode: ' + themeName;
+  $('mobileTheme').setAttribute('aria-label', themeMode === 'system'
+    ? 'Theme: System, currently ' + themeName
+    : 'Theme: ' + themeName);
+  $('mobileTheme').title = themeMode === 'system'
+    ? 'Using system theme (' + themeName + '). Tap to choose a theme.'
+    : 'Manual theme: ' + themeName + '. Tap to change or return to system.';
+  document.querySelector('meta[name="theme-color"]').content =
+    resolvedTheme === 'light' ? '#ffffff' : resolvedTheme === 'dracula' ? '#282a36' : '#1e1e1e';
 }
-$('theme').onclick = () => setTheme(theme + 1);
-$('mobileTheme').onclick = () => setTheme(theme + 1);
-setTheme(theme);
+
+function setTheme(mode) {
+  if (!themeModes.includes(mode)) throw new RangeError('Unsupported theme mode: ' + mode);
+  themeMode = mode;
+  applyTheme();
+  try {
+    if (mode === 'system') localStorage.removeItem('theme');
+    else localStorage.setItem('theme', mode);
+  } catch {}
+}
+
+function cycleTheme() {
+  setTheme(themeModes[(themeModes.indexOf(themeMode) + 1) % themeModes.length]);
+}
+
+applyTheme();
+const onSystemThemeChange = () => {
+  if (themeMode === 'system') applyTheme();
+};
+if (systemTheme.addEventListener) systemTheme.addEventListener('change', onSystemThemeChange);
+else systemTheme.addListener(onSystemThemeChange);
+$('theme').onclick = cycleTheme;
+$('mobileTheme').onclick = cycleTheme;
 
 // typeable terminal
 const helpText = () => Object.keys(commands).join(', ') + ', git log, git log --oneline, cat skills.json, theme, clear, hire (Ctrl+K: command palette)';
@@ -606,7 +685,7 @@ $('form').onsubmit = e => {
     log('404: file not found — ' + requested);
   }
   else if (c === 'help') log(helpText());
-  else if (c === 'theme') setTheme(theme + 1);
+  else if (c === 'theme') cycleTheme();
   else if (c === 'hire' || c === 'sudo hire nidhi') {
     log('Great choice. Opening mail...');
     location.href = 'mailto:' + EMAIL;
@@ -724,7 +803,8 @@ const cmds = [
   ['Open Activity Monitor', () => openFile('activity.monitor')],
   ['Open Gallery', () => openFile('gallery/')],
   ['Open Contact', () => openFile('contact.sh')],
-  ['Change Theme', () => setTheme(theme + 1)],
+  ['Change Theme', cycleTheme],
+  ['Use System Theme', () => setTheme('system')],
   ['Open Terminal', () => { $('in').focus(); $('in').scrollIntoView({ block: 'nearest' }); }],
   ['Show Help', () => { log('$ help', 'cmd'); log(helpText()); $('term').scrollIntoView({ block: 'nearest' }); }]
 ];
@@ -779,7 +859,6 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     palOpen() ? palClose() : palShow();
   } else if (e.key === 'Escape') {
-    if (explorer.classList.contains('drawer-open')) closeMobileDrawer(true);
-    else if (booting) skipBoot(); else palClose();
+    if (booting) skipBoot(); else palClose();
   }
 });
