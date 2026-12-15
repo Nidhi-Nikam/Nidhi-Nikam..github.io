@@ -380,7 +380,10 @@ Object.keys(files).forEach(name => {
   b.innerHTML = `<span class="file-glyph ${type}" aria-hidden="true">${glyph}</span><span class="explorer-label">${esc(sectionLabels[name] || name)}</span>`;
   b.dataset.file = name;
   b.title = `${sectionLabels[name] || name} — ${name}`;
-  b.onclick = () => openFile(name);
+  b.onclick = () => {
+    openFile(name);
+    closeMobileDrawer(true);
+  };
 });
 
 const appLayout = document.querySelector('.app');
@@ -389,9 +392,29 @@ const editorPanel = document.querySelector('.app main');
 const explorerHandle = $('explorerResize');
 const terminalHandle = $('terminalResize');
 const terminalPanel = document.querySelector('.term');
-const mobilePanels = matchMedia('(max-width: 800px)');
+const mobilePanels = matchMedia('(max-width: 1024px)');
+const mobileDrawer = matchMedia('(max-width: 767px)');
+const drawerBackdrop = $('drawerBackdrop');
 let explorerWidth = window.innerWidth > 1024 ? 230 : 205;
 let terminalHeight = 170;
+
+function closeMobileDrawer(returnFocus = false) {
+  explorer.classList.remove('drawer-open');
+  drawerBackdrop.hidden = true;
+  $('menuToggle').setAttribute('aria-expanded', 'false');
+  $('menuToggle').setAttribute('aria-label', 'Open navigation');
+  if (returnFocus && mobileDrawer.matches) $('menuToggle').focus();
+}
+
+function openMobileDrawer() {
+  if (!mobileDrawer.matches) return;
+  explorer.classList.add('drawer-open');
+  drawerBackdrop.hidden = false;
+  $('menuToggle').setAttribute('aria-expanded', 'true');
+  $('menuToggle').setAttribute('aria-label', 'Close navigation');
+  const firstItem = $('files').querySelector('button');
+  if (firstItem) firstItem.focus();
+}
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -424,14 +447,15 @@ function syncPanelLayout() {
   if (mobilePanels.matches) {
     explorer.style.removeProperty('width');
     explorer.style.removeProperty('flex-basis');
+    terminalPanel.classList.add('collapsed');
+    $('terminalToggle').setAttribute('aria-expanded', 'false');
   } else {
-    explorer.classList.remove('collapsed');
     terminalPanel.classList.remove('collapsed');
-    $('explorerToggle').setAttribute('aria-expanded', 'true');
     $('terminalToggle').setAttribute('aria-expanded', 'true');
     setExplorerWidth(explorerWidth);
     setTerminalHeight(terminalHeight);
   }
+  if (!mobileDrawer.matches) closeMobileDrawer();
 }
 function bindResize(handle, axis, readValue, applyValue, getBounds) {
   let drag = null;
@@ -484,6 +508,11 @@ $('terminalToggle').addEventListener('click', () => {
   terminalPanel.classList.toggle('collapsed', !expanded);
   $('terminalToggle').setAttribute('aria-expanded', String(expanded));
 });
+$('menuToggle').addEventListener('click', () => {
+  if (explorer.classList.contains('drawer-open')) closeMobileDrawer();
+  else openMobileDrawer();
+});
+drawerBackdrop.addEventListener('click', () => closeMobileDrawer(true));
 window.addEventListener('resize', syncPanelLayout);
 syncPanelLayout();
 $('workProfileActions').addEventListener('click', e => {
@@ -530,9 +559,12 @@ function setTheme(i) {
   document.body.classList.remove('light', 'dracula');
   document.body.classList.add(themes[theme].toLowerCase());
   $('theme').textContent = 'Theme: ' + themes[theme];
+  $('mobileTheme').setAttribute('aria-label', 'Theme: ' + themes[theme]);
+  $('mobileTheme').title = 'Change theme (current: ' + themes[theme] + ')';
   try { localStorage.setItem('theme', theme); } catch {}
 }
 $('theme').onclick = () => setTheme(theme + 1);
+$('mobileTheme').onclick = () => setTheme(theme + 1);
 setTheme(theme);
 
 // typeable terminal
@@ -747,6 +779,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     palOpen() ? palClose() : palShow();
   } else if (e.key === 'Escape') {
-    if (booting) skipBoot(); else palClose();
+    if (explorer.classList.contains('drawer-open')) closeMobileDrawer(true);
+    else if (booting) skipBoot(); else palClose();
   }
 });
