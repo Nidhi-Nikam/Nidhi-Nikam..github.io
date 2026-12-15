@@ -152,8 +152,6 @@ const files = {
     '}'] },
   'journey.log': { cmd: 'git log --graph journey', html: gitHTML, n: journey.length },
   'activity.monitor': { cmd: './activity.monitor', html: monitorHTML, n: activity.length },
-  'gallery/': { cmd: 'ls gallery/', gallery: true, lines: [
-    '<s>// Photography by Nidhi. Click to enlarge.</s>'] },
   'resume.pdf': { cmd: 'open resume.pdf', resume: true, lines: [
     '<s>// Resume</s>'] },
   'contact.sh': { cmd: './contact.sh', run: 'links', lines: [
@@ -168,7 +166,6 @@ const sectionLabels = {
   'Projects.java': 'Projects',
   'journey.log': 'Experience & Certifications',
   'activity.monitor': 'Activity',
-  'gallery/': 'Gallery',
   'resume.pdf': 'Resume',
   'contact.sh': 'Contact',
   'FAQ.md': 'FAQ'
@@ -235,9 +232,109 @@ let mobileNavScrollTarget = null;
 let mobileNavScrollTimer;
 const mobileSectionNav = $('mobileSectionNav');
 const mobileSectionViewport = matchMedia('(max-width: 767px)');
+const tabletProfileViewport = matchMedia('(min-width: 768px) and (max-width: 1024px)');
 const sectionScrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 const scrollPositions = Object.create(null);
 const editorScroll = document.querySelector('.work section');
+const profileAside = $('home');
+const profileSentinel = $('profileCollapseSentinel');
+const profileHeader = $('siteHeader');
+const profileHeaderActions = profileHeader.querySelector('.mobile-header-actions');
+let profilePlaceholder = null;
+let profileCollapsed = false;
+let profileMode = null;
+let profileObserver = null;
+let profileScrollFrame = 0;
+
+function setProfileCollapsed(collapsed) {
+  if (collapsed === profileCollapsed) return;
+  if (collapsed) {
+    const rect = profileAside.getBoundingClientRect();
+    const placeholder = document.createElement('div');
+    placeholder.className = 'profile-placeholder';
+    placeholder.setAttribute('aria-hidden', 'true');
+    placeholder.style.height = Math.ceil(rect.height) + 'px';
+    if (tabletProfileViewport.matches) {
+      placeholder.style.width = Math.ceil(rect.width) + 'px';
+      placeholder.style.flex = '0 0 ' + Math.ceil(rect.width) + 'px';
+    } else {
+      placeholder.style.flex = '0 0 ' + Math.ceil(rect.height) + 'px';
+    }
+    profileAside.parentElement.insertBefore(placeholder, profileAside);
+    profilePlaceholder = placeholder;
+    profileAside.style.transition = 'none';
+    profileAside.style.transform = 'translateY(' + Math.round(rect.top) + 'px)';
+    profileHeader.insertBefore(profileAside, profileHeaderActions);
+    document.body.classList.add('profile-collapsed');
+    profileCollapsed = true;
+    void profileAside.offsetHeight;
+    profileAside.style.removeProperty('transition');
+    requestAnimationFrame(() => profileAside.style.removeProperty('transform'));
+    return;
+  }
+
+  if (profilePlaceholder && profilePlaceholder.isConnected) {
+    const currentTop = profileAside.getBoundingClientRect().top;
+    const targetTop = profilePlaceholder.getBoundingClientRect().top;
+    profileAside.style.transition = 'none';
+    profileAside.style.transform = 'translateY(' + Math.round(currentTop - targetTop) + 'px)';
+    profilePlaceholder.replaceWith(profileAside);
+  }
+  profilePlaceholder = null;
+  document.body.classList.remove('profile-collapsed');
+  profileCollapsed = false;
+  void profileAside.offsetHeight;
+  profileAside.style.removeProperty('transition');
+  requestAnimationFrame(() => profileAside.style.removeProperty('transform'));
+}
+
+function checkProfileCollapse() {
+  profileScrollFrame = 0;
+  if (profileMode === 'mobile') {
+    const topOffset = profileHeader.offsetHeight + mobileSectionNav.offsetHeight + 48;
+    setProfileCollapsed(profileSentinel.getBoundingClientRect().top < topOffset);
+  } else if (profileMode === 'tablet') {
+    setProfileCollapsed(editorScroll.scrollTop > 88);
+  }
+}
+
+function scheduleProfileCollapseCheck() {
+  if (profileScrollFrame) return;
+  profileScrollFrame = requestAnimationFrame(checkProfileCollapse);
+}
+
+function configureProfileCollapse() {
+  if (profileObserver) {
+    profileObserver.disconnect();
+    profileObserver = null;
+  }
+  window.removeEventListener('scroll', scheduleProfileCollapseCheck);
+  editorScroll.removeEventListener('scroll', scheduleProfileCollapseCheck);
+
+  const nextMode = mobileSectionViewport.matches ? 'mobile'
+    : tabletProfileViewport.matches ? 'tablet' : null;
+  if (nextMode !== profileMode) {
+    setProfileCollapsed(false);
+    profileMode = nextMode;
+  }
+  if (profileMode === 'mobile' && 'IntersectionObserver' in window) {
+    const topOffset = profileHeader.offsetHeight + mobileSectionNav.offsetHeight + 48;
+    profileObserver = new IntersectionObserver(entries => {
+      if (profileMode !== 'mobile') return;
+      setProfileCollapsed(!entries[0].isIntersecting);
+    }, { rootMargin: '-' + topOffset + 'px 0px 0px 0px', threshold: 0 });
+    profileObserver.observe(profileSentinel);
+  } else if (profileMode === 'mobile') {
+    window.addEventListener('scroll', scheduleProfileCollapseCheck, { passive: true });
+    scheduleProfileCollapseCheck();
+  } else if (profileMode === 'tablet') {
+    editorScroll.addEventListener('scroll', scheduleProfileCollapseCheck, { passive: true });
+    scheduleProfileCollapseCheck();
+  }
+}
+
+configureProfileCollapse();
+window.addEventListener('resize', configureProfileCollapse);
 
 function sectionKeyForFile(name) {
   const sections = {
@@ -246,7 +343,6 @@ function sectionKeyForFile(name) {
     'Projects.java': 'projects',
     'journey.log': 'experience',
     'activity.monitor': 'activity',
-    'gallery/': 'gallery',
     'resume.pdf': 'resume',
     'contact.sh': 'contact',
     'FAQ.md': 'faq'
@@ -323,7 +419,7 @@ window.addEventListener('scroll', updateMobileSectionFromScroll, { passive: true
 editorScroll.addEventListener('scroll', updateMobileSectionFromScroll, { passive: true });
 
 const swipeRegion = $('portfolioContent');
-const ignoredSwipeTargets = 'a,button,input,textarea,select,summary,img,[contenteditable="true"],[role="button"],[role="tab"],.term,.shots,.gallery,.faq-grid,.faq-card,.commit,.git,.mon,[data-swipe-ignore]';
+const ignoredSwipeTargets = 'a,button,input,textarea,select,summary,img,[contenteditable="true"],[role="button"],[role="tab"],.term,.shots,.faq-grid,.faq-card,.commit,.git,.mon,[data-swipe-ignore]';
 const swipeThreshold = 64;
 let swipeStart = null;
 
@@ -359,13 +455,11 @@ swipeRegion.addEventListener('pointerup', event => {
   const deltaY = event.clientY - start.y;
   if (Math.abs(deltaX) < swipeThreshold || Math.abs(deltaX) < Math.abs(deltaY) * 1.35) return;
 
-  const sections = [...mobileSectionNav.querySelectorAll('[data-mobile-section]')];
-  const currentIndex = sections.findIndex(button => button.dataset.mobileSection === activeMobileSection);
+  const editorFiles = Object.keys(files).filter(name => !name.endsWith('/'));
+  const currentIndex = editorFiles.indexOf(activeFile);
   const nextIndex = currentIndex + (deltaX < 0 ? 1 : -1);
-  if (nextIndex < 0 || nextIndex >= sections.length) return;
-  const nextSection = sections[nextIndex];
-  openFile(nextSection.dataset.file, nextSection.dataset.mobileSection);
-  scrollToMobileSection(nextSection.dataset.mobileSection);
+  if (currentIndex < 0 || nextIndex < 0 || nextIndex >= editorFiles.length) return;
+  openFile(editorFiles[nextIndex]);
 }, { passive: true });
 
 swipeRegion.addEventListener('pointercancel', () => { swipeStart = null; }, { passive: true });
@@ -476,7 +570,6 @@ function renderFile(name, mobileSection) {
       b.textContent = '▶ Run';
       b.onclick = () => run(f.run);
     }
-    if (f.gallery) gallery();
     if (f.resume) fetch('resume.pdf', { method: 'HEAD' }).then(r => {
       if (!r.ok) throw 0;
       if (activeFile === name) link(add('div', 'links'), 'Download resume', 'resume.pdf');
@@ -641,18 +734,6 @@ $('branchDialog').addEventListener('click', e => {
   if (e.target === $('branchDialog')) $('branchDialog').close();
 });
 $('statusAvailability').addEventListener('click', () => openFile('contact.sh'));
-// gallery: put gallery1.jpg ... gallery8.jpg next to index.html
-function gallery() {
-  const box = add('div', 'shots gallery');
-  let left = 8;
-  for (let n = 1; n <= 8; n++) {
-    const img = add('img', '', box);
-    img.alt = 'Photo by Nidhi ' + n; img.tabIndex = 0;
-    img.onerror = () => { img.remove(); if (!--left) log('Photos coming soon.'); };
-    img.src = `gallery${n}.jpg`;
-  }
-}
-
 // click photo or screenshot to enlarge
 document.addEventListener('click', e => {
   if (e.target.matches('aside img, .shots img')) {
@@ -718,7 +799,7 @@ $('mobileTheme').onclick = cycleTheme;
 const helpText = () => Object.keys(commands).join(', ') + ', git log, git log --oneline, cat skills.json, theme, clear, hire (Ctrl+K: command palette)';
 const commands = {
   faq: 'FAQ.md', projects: 'Projects.java', skills: 'skills.json',
-  journey: 'journey.log', activity: 'activity.monitor', contact: 'contact.sh', gallery: 'gallery/', resume: 'resume.pdf'
+  journey: 'journey.log', activity: 'activity.monitor', contact: 'contact.sh', resume: 'resume.pdf'
 };
 $('form').onsubmit = e => {
   e.preventDefault();
@@ -874,7 +955,6 @@ const cmds = [
   ['Open Profile', () => openFile('Nidhi.java')],
   ['Open Journey', () => openFile('journey.log')],
   ['Open Activity Monitor', () => openFile('activity.monitor')],
-  ['Open Gallery', () => openFile('gallery/')],
   ['Open Contact', () => openFile('contact.sh')],
   ['Change Theme', cycleTheme],
   ['Use System Theme', () => setTheme('system')],
